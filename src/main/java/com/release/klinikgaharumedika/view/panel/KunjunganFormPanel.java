@@ -207,10 +207,12 @@ public class KunjunganFormPanel extends javax.swing.JPanel {
                 LookupData lookupData = new LookupData();
                 lookupData.pasien = controller.findAllPasien();
                 lookupData.dokter = controller.findAllDokterAktif();
-                lookupData.obat = controller.findAllObat();
                 if (editingKunjunganId != null) {
+                    lookupData.obat = controller.findAllObatIncludingDeleted();
                     lookupData.kunjungan = controller.findById(editingKunjunganId);
                     lookupData.resep = controller.findResepByKunjunganId(editingKunjunganId);
+                } else {
+                    lookupData.obat = controller.findAllObat();
                 }
                 return lookupData;
             }
@@ -388,12 +390,12 @@ public class KunjunganFormPanel extends javax.swing.JPanel {
         if (editingKunjunganId == null) {
             lblFormTitle.setText("Pendaftaran & Pemeriksaan");
             lblFormSubtitle.setText("Input kunjungan pasien baru");
-            btnSimpanKunjungan.setText("Simpan & Lanjut Bayar >");
+            btnSimpanKunjungan.setText("Simpan Kunjungan");
             return;
         }
         lblFormTitle.setText("Edit Kunjungan");
         lblFormSubtitle.setText("Perbarui detail pendaftaran, pemeriksaan, dan resep");
-        btnSimpanKunjungan.setText("Simpan & Lanjut Bayar >");
+        btnSimpanKunjungan.setText("Simpan Kunjungan");
     }
 
     private void updateStepIndicator() {
@@ -418,7 +420,7 @@ public class KunjunganFormPanel extends javax.swing.JPanel {
     private void updateActionButtons() {
         btnBack.setVisible(currentStep > 0);
         btnNext.setVisible(currentStep < 2);
-        btnSimpanDraft.setVisible(currentStep == 2);
+        btnSimpanDraft.setVisible(true);
         btnSimpanKunjungan.setVisible(currentStep == 2);
         btnBack.setText(currentStep == 1 ? "< Kembali" : "< Kembali");
         btnNext.setText(currentStep == 0 ? "Lanjut ke Pemeriksaan >" : "Lanjut ke Resep >");
@@ -713,7 +715,7 @@ public class KunjunganFormPanel extends javax.swing.JPanel {
 
     private void saveKunjungan(boolean draftMode) {
         String validationMessage = draftMode
-                ? validateCompletionStep(true)
+                ? validateDraftStep()
                 : validateCompletionStep(false);
         if (validationMessage != null) {
             JOptionPane.showMessageDialog(this, validationMessage, "Validasi Form", JOptionPane.WARNING_MESSAGE);
@@ -757,6 +759,15 @@ public class KunjunganFormPanel extends javax.swing.JPanel {
         }
     }
 
+    private String validateDraftStep() {
+        return switch (currentStep) {
+            case 0 -> validateRegistrationStep();
+            case 1 -> validatePemeriksaanStep(true);
+            case 2 -> validateCompletionStep(true);
+            default -> null;
+        };
+    }
+
     private Kunjungan buildKunjungan(boolean draftMode) {
         Kunjungan kunjungan = new Kunjungan();
         if (editingKunjunganId != null) {
@@ -791,7 +802,7 @@ public class KunjunganFormPanel extends javax.swing.JPanel {
         Pembayaran pembayaran = pembayaranController.createPendingForKunjungan(kunjungan.getId(), currentUserId());
         java.awt.Window window = SwingUtilities.getWindowAncestor(this);
         if (window instanceof DashboardForm dashboardForm) {
-            dashboardForm.showPembayaranFormPage(pembayaran);
+            dashboardForm.showPembayaranPage(pembayaran);
         }
     }
 
@@ -1604,7 +1615,7 @@ public class KunjunganFormPanel extends javax.swing.JPanel {
         });
         panelActions.add(btnNext);
 
-        btnSimpanKunjungan.setText("Simpan & Lanjut Bayar >");
+        btnSimpanKunjungan.setText("Simpan Kunjungan");
         btnSimpanKunjungan.setFocusPainted(false);
         btnSimpanKunjungan.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {

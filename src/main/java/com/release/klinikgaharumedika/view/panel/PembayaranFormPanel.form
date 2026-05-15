@@ -413,7 +413,6 @@
                           <Component id="panelSummary" max="32767" attributes="0"/>
                           <Component id="txtKeterangan" max="32767" attributes="0"/>
                           <Component id="btnKonfirmasi" max="32767" attributes="0"/>
-                          <Component id="btnCetakStruk" max="32767" attributes="0"/>
                           <Component id="btnKembali" max="32767" attributes="0"/>
                           <Component id="lblProcessTitle" min="-2" max="-2" attributes="0"/>
                           <Component id="lblMetode" min="-2" max="-2" attributes="0"/>
@@ -446,8 +445,6 @@
                       <Component id="txtKeterangan" min="-2" pref="40" max="-2" attributes="0"/>
                       <EmptySpace min="-2" pref="18" max="-2" attributes="0"/>
                       <Component id="btnKonfirmasi" min="-2" pref="36" max="-2" attributes="0"/>
-                      <EmptySpace min="-2" pref="10" max="-2" attributes="0"/>
-                      <Component id="btnCetakStruk" min="-2" pref="36" max="-2" attributes="0"/>
                       <EmptySpace min="-2" pref="10" max="-2" attributes="0"/>
                       <Component id="btnKembali" min="-2" pref="36" max="-2" attributes="0"/>
                       <EmptySpace min="-2" pref="18" max="-2" attributes="0"/>
@@ -599,12 +596,6 @@
                 <Component class="javax.swing.JButton" name="btnKonfirmasi">
                   <Properties>
                     <Property name="text" type="java.lang.String" value="Konfirmasi Lunas"/>
-                  </Properties>
-                </Component>
-                <Component class="javax.swing.JButton" name="btnCetakStruk">
-                  <Properties>
-                    <Property name="text" type="java.lang.String" value="Cetak Struk"/>
-                    <Property name="enabled" type="boolean" value="false"/>
                   </Properties>
                 </Component>
                 <Component class="javax.swing.JButton" name="btnKembali">

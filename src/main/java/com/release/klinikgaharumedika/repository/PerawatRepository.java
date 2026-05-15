@@ -14,12 +14,11 @@ public class PerawatRepository {
         int offset = (page - 1) * pageSize;
         List<Perawat> items = new ArrayList<>();
 
-        String sql = "SELECT id, kode_perawat, nama, no_sipp, shift, poli_tugas, no_hp, status "
-                + "FROM perawat WHERE (nama LIKE ? OR no_sipp LIKE ? OR shift LIKE ? OR poli_tugas LIKE ? OR no_hp LIKE ? OR status LIKE ?) "
-                + "ORDER BY kode_perawat ASC LIMIT ? OFFSET ?";
-
         try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+             PreparedStatement ps = conn.prepareStatement("SELECT id, kode_perawat, nama, no_sipp, shift, poli_tugas, no_hp, status "
+                     + "FROM perawat WHERE " + activeFilter(conn, "perawat")
+                     + " AND (nama LIKE ? OR no_sipp LIKE ? OR shift LIKE ? OR poli_tugas LIKE ? OR no_hp LIKE ? OR status LIKE ?) "
+                     + "ORDER BY kode_perawat ASC LIMIT ? OFFSET ?")) {
             String like = "%" + keyword + "%";
             ps.setString(1, like);
             ps.setString(2, like);
@@ -37,9 +36,9 @@ public class PerawatRepository {
     }
 
     public int countAll(String keyword) throws SQLException {
-        String sql = "SELECT COUNT(*) FROM perawat WHERE (nama LIKE ? OR no_sipp LIKE ? OR shift LIKE ? OR poli_tugas LIKE ? OR no_hp LIKE ? OR status LIKE ?)";
         try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+             PreparedStatement ps = conn.prepareStatement("SELECT COUNT(*) FROM perawat WHERE " + activeFilter(conn, "perawat")
+                     + " AND (nama LIKE ? OR no_sipp LIKE ? OR shift LIKE ? OR poli_tugas LIKE ? OR no_hp LIKE ? OR status LIKE ?)")) {
             String like = "%" + keyword + "%";
             ps.setString(1, like);
             ps.setString(2, like);
@@ -98,7 +97,9 @@ public class PerawatRepository {
 
     public boolean delete(int id) throws SQLException {
         try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement("DELETE FROM perawat WHERE id=?")) {
+             PreparedStatement ps = conn.prepareStatement(hasStatusDelete(conn, "perawat")
+                     ? "UPDATE perawat SET status_delete='delete' WHERE id=?"
+                     : "DELETE FROM perawat WHERE id=?")) {
             ps.setInt(1, id);
             return ps.executeUpdate() > 0;
         }
@@ -126,5 +127,13 @@ public class PerawatRepository {
         p.setNoHp(rs.getString("no_hp"));
         p.setStatus(rs.getString("status"));
         return p;
+    }
+
+    private boolean hasStatusDelete(Connection conn, String tableName) throws SQLException {
+        return SchemaSupport.hasColumn(conn, tableName, "status_delete");
+    }
+
+    private String activeFilter(Connection conn, String tableName) throws SQLException {
+        return hasStatusDelete(conn, tableName) ? "status_delete IS NULL" : "1=1";
     }
 }

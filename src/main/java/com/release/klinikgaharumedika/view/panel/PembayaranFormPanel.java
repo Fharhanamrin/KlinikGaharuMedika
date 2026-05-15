@@ -38,6 +38,7 @@ public class PembayaranFormPanel extends javax.swing.JPanel {
     private Pembayaran pembayaran;
     private PembayaranController pembayaranController;
     private KunjunganController kunjunganController;
+    private boolean suppressUangDiterimaFormat = false;
 
     public PembayaranFormPanel() {
         this(null);
@@ -80,26 +81,24 @@ public class PembayaranFormPanel extends javax.swing.JPanel {
         setColumnRenderer(2, new PaddedRenderer(javax.swing.SwingConstants.RIGHT));
         setColumnRenderer(3, new PaddedRenderer(javax.swing.SwingConstants.RIGHT));
 
-        txtUangDiterima.putClientProperty("JTextField.placeholderText", "Contoh: 150000");
+        txtUangDiterima.putClientProperty("JTextField.placeholderText", "Contoh: Rp 150.000");
         txtKeterangan.putClientProperty("JTextField.placeholderText", "Opsional");
         FormUiStyle.applyFormStyle(this);
         FormUiStyle.stylePrimaryButton(btnKonfirmasi);
         FormUiStyle.styleGhostButton(btnRiwayat);
         FormUiStyle.styleGhostButton(btnKembali);
-        FormUiStyle.styleGhostButton(btnCetakStruk);
 
         rdoTunai.addActionListener(e -> updatePaymentMethodState());
         rdoTransfer.addActionListener(e -> updatePaymentMethodState());
         rdoBpjs.addActionListener(e -> updatePaymentMethodState());
         txtUangDiterima.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
-            @Override public void insertUpdate(javax.swing.event.DocumentEvent e) { updateSummary(); }
-            @Override public void removeUpdate(javax.swing.event.DocumentEvent e) { updateSummary(); }
-            @Override public void changedUpdate(javax.swing.event.DocumentEvent e) { updateSummary(); }
+            @Override public void insertUpdate(javax.swing.event.DocumentEvent e) { handleUangDiterimaChanged(); }
+            @Override public void removeUpdate(javax.swing.event.DocumentEvent e) { handleUangDiterimaChanged(); }
+            @Override public void changedUpdate(javax.swing.event.DocumentEvent e) { handleUangDiterimaChanged(); }
         });
         btnKonfirmasi.addActionListener(e -> confirmPayment());
         btnKembali.addActionListener(e -> openPaymentList());
         btnRiwayat.addActionListener(e -> openPaymentList());
-        btnCetakStruk.addActionListener(e -> JOptionPane.showMessageDialog(this, "Fitur cetak struk segera hadir.", "Info", JOptionPane.INFORMATION_MESSAGE));
         updatePaymentMethodState();
     }
 
@@ -116,7 +115,7 @@ public class PembayaranFormPanel extends javax.swing.JPanel {
         pembayaran.setBiayaKonsultasi(new BigDecimal("90000"));
         pembayaran.setBiayaObat(new BigDecimal("38000"));
         populateTable(List.of());
-        txtUangDiterima.setText("150000");
+        setUangDiterimaValue(new BigDecimal("150000"));
         updateSummary();
     }
 
@@ -132,7 +131,7 @@ public class PembayaranFormPanel extends javax.swing.JPanel {
                 Kunjungan kunjungan = kunjunganController.findById(loadedPayment.getKunjunganId());
                 List<ResepObatItem> resep = kunjunganController.findResepByKunjunganId(loadedPayment.getKunjunganId());
                 Map<Integer, Obat> obatById = new HashMap<>();
-                for (Obat obat : kunjunganController.findAllObat()) {
+                for (Obat obat : kunjunganController.findAllObatIncludingDeleted()) {
                     obatById.put(obat.getId(), obat);
                 }
                 return new PaymentDetail(loadedPayment, kunjungan, resep, obatById);
@@ -205,30 +204,56 @@ public class PembayaranFormPanel extends javax.swing.JPanel {
         } else {
             rdoTunai.setSelected(true);
         }
-        if (pembayaran.getUangDiterima() != null) {
-            txtUangDiterima.setText(pembayaran.getUangDiterima().toPlainString());
-        } else if ("transfer".equalsIgnoreCase(metode)) {
-            txtUangDiterima.setText(totalTagihan().toPlainString());
-        }
         boolean lunas = "lunas".equalsIgnoreCase(pembayaran.getStatus());
+        if (lunas && pembayaran.getUangDiterima() != null) {
+            setUangDiterimaValue(pembayaran.getUangDiterima());
+        } else {
+            setUangDiterimaValue(totalTagihan());
+        }
         btnKonfirmasi.setEnabled(!lunas);
-        btnCetakStruk.setEnabled(lunas);
         updatePaymentMethodState();
     }
 
     private void updatePaymentMethodState() {
-        BigDecimal total = totalTagihan();
-        if (rdoTransfer.isSelected()) {
-            txtUangDiterima.setText(total.toPlainString());
-            txtUangDiterima.setEditable(false);
-        } else if (rdoBpjs.isSelected()) {
-            txtUangDiterima.setText("");
-            txtUangDiterima.setEditable(false);
-        } else {
-            txtUangDiterima.setEditable(true);
+        boolean lunas = pembayaran != null && "lunas".equalsIgnoreCase(pembayaran.getStatus());
+        if (!lunas || txtUangDiterima.getText().trim().isEmpty()) {
+            setUangDiterimaValue(totalTagihan());
         }
+        txtUangDiterima.setEditable(rdoTunai.isSelected() && !lunas);
         FormUiStyle.styleTextField(txtUangDiterima);
         updateSummary();
+    }
+
+    private void handleUangDiterimaChanged() {
+        if (suppressUangDiterimaFormat) {
+            updateSummary();
+            return;
+        }
+        SwingUtilities.invokeLater(() -> {
+            formatUangDiterimaField();
+            updateSummary();
+        });
+    }
+
+    private void formatUangDiterimaField() {
+        if (suppressUangDiterimaFormat) {
+            return;
+        }
+        BigDecimal value = parseCurrencyInput(txtUangDiterima.getText(), false);
+        if (value == null) {
+            return;
+        }
+        setUangDiterimaValue(value);
+    }
+
+    private void setUangDiterimaValue(BigDecimal value) {
+        suppressUangDiterimaFormat = true;
+        try {
+            txtUangDiterima.setText(formatCurrency(value));
+            txtUangDiterima.setCaretPosition(txtUangDiterima.getText().length());
+        } finally {
+            suppressUangDiterimaFormat = false;
+        }
     }
 
     private void updateSummary() {
@@ -257,7 +282,7 @@ public class PembayaranFormPanel extends javax.swing.JPanel {
             boolean paid = pembayaranController.bayar(
                     pembayaran.getId(),
                     selectedMethod(),
-                    rdoBpjs.isSelected() ? null : uangDiterima,
+                    uangDiterima,
                     currentUserId()
             );
             if (!paid) {
@@ -273,28 +298,22 @@ public class PembayaranFormPanel extends javax.swing.JPanel {
     }
 
     private BigDecimal currentUangDiterima(boolean showValidation) {
-        if (rdoBpjs.isSelected()) {
+        BigDecimal value = parseCurrencyInput(txtUangDiterima.getText(), true);
+        if (value == null) {
+            if (showValidation) {
+                JOptionPane.showMessageDialog(this, "Uang diterima wajib diisi.", "Validasi Pembayaran", JOptionPane.WARNING_MESSAGE);
+            }
             return null;
         }
-        if (rdoTransfer.isSelected()) {
-            return totalTagihan();
-        }
-        String raw = txtUangDiterima.getText().replace(".", "").replace(",", "").trim();
+        return value;
+    }
+
+    private BigDecimal parseCurrencyInput(String text, boolean emptyAsNull) {
+        String raw = text == null ? "" : text.replaceAll("[^0-9]", "");
         if (raw.isEmpty()) {
-            if (showValidation) {
-                JOptionPane.showMessageDialog(this, "Uang diterima wajib diisi untuk pembayaran tunai.", "Validasi Pembayaran", JOptionPane.WARNING_MESSAGE);
-                return null;
-            }
-            return BigDecimal.ZERO;
+            return emptyAsNull ? null : BigDecimal.ZERO;
         }
-        try {
-            return new BigDecimal(raw);
-        } catch (NumberFormatException ex) {
-            if (showValidation) {
-                JOptionPane.showMessageDialog(this, "Uang diterima harus berupa angka.", "Validasi Pembayaran", JOptionPane.WARNING_MESSAGE);
-            }
-            return null;
-        }
+        return new BigDecimal(raw);
     }
 
     private String selectedMethod() {
@@ -327,7 +346,6 @@ public class PembayaranFormPanel extends javax.swing.JPanel {
     private void setLoadingState(boolean loading) {
         boolean lunas = pembayaran != null && "lunas".equalsIgnoreCase(pembayaran.getStatus());
         btnKonfirmasi.setEnabled(!loading && !lunas);
-        btnCetakStruk.setEnabled(!loading && lunas);
         btnKembali.setEnabled(!loading);
         btnRiwayat.setEnabled(!loading);
         if (loading) {
@@ -427,7 +445,6 @@ public class PembayaranFormPanel extends javax.swing.JPanel {
         lblKeterangan = new javax.swing.JLabel();
         txtKeterangan = new javax.swing.JTextField();
         btnKonfirmasi = new javax.swing.JButton();
-        btnCetakStruk = new javax.swing.JButton();
         btnKembali = new javax.swing.JButton();
 
         setBackground(new java.awt.Color(243, 240, 233));
@@ -700,9 +717,6 @@ public class PembayaranFormPanel extends javax.swing.JPanel {
 
         btnKonfirmasi.setText("Konfirmasi Lunas");
 
-        btnCetakStruk.setText("Cetak Struk");
-        btnCetakStruk.setEnabled(false);
-
         btnKembali.setText("< Kembali");
 
         javax.swing.GroupLayout panelProcessLayout = new javax.swing.GroupLayout(panelProcess);
@@ -718,7 +732,6 @@ public class PembayaranFormPanel extends javax.swing.JPanel {
                     .addComponent(panelSummary, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(txtKeterangan)
                     .addComponent(btnKonfirmasi, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(btnCetakStruk, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(btnKembali, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(lblProcessTitle)
                     .addComponent(lblMetode)
@@ -749,8 +762,6 @@ public class PembayaranFormPanel extends javax.swing.JPanel {
                 .addComponent(txtKeterangan, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(btnKonfirmasi, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(10, 10, 10)
-                .addComponent(btnCetakStruk, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(10, 10, 10)
                 .addComponent(btnKembali, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18))
@@ -804,7 +815,6 @@ public class PembayaranFormPanel extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnCetakStruk;
     private javax.swing.JButton btnKembali;
     private javax.swing.JButton btnKonfirmasi;
     private javax.swing.JButton btnRiwayat;

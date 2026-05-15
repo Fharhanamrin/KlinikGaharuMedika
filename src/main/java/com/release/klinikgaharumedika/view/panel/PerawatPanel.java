@@ -199,8 +199,8 @@ public class PerawatPanel extends javax.swing.JPanel {
     private void deletePerawat(Perawat perawat) {
         int confirm = JOptionPane.showConfirmDialog(
                 this,
-                "Hapus data perawat " + perawat.getNama() + "?",
-                "Konfirmasi Hapus",
+                "Arsipkan data perawat " + perawat.getNama() + "?",
+                "Konfirmasi Arsip",
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.WARNING_MESSAGE
         );
@@ -215,19 +215,20 @@ public class PerawatPanel extends javax.swing.JPanel {
                     currentPage--;
                 }
                 loadData();
+                JOptionPane.showMessageDialog(this, "Data perawat berhasil diarsipkan.", "Sukses", JOptionPane.INFORMATION_MESSAGE);
                 return;
             }
 
             JOptionPane.showMessageDialog(
                     this,
-                    "Gagal menghapus perawat.",
+                    "Gagal mengarsipkan perawat.",
                     "Gagal",
                     JOptionPane.ERROR_MESSAGE
             );
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(
                     this,
-                    "Gagal menghapus perawat.\n" + ex.getMessage(),
+                    "Gagal mengarsipkan perawat.\n" + ex.getMessage(),
                     "Gagal",
                     JOptionPane.ERROR_MESSAGE
             );

@@ -96,7 +96,7 @@ public class DokterFormPanel extends javax.swing.JPanel {
         }
 
         lblFormTitle.setText("Edit Dokter");
-        btnSimpanData.setText("Simpan Perubahan");
+        btnSimpanData.setText("Simpan");
         txtNamaLengkap.setText(editingDokter.getNama());
         txtNoStr.setText(editingDokter.getNoStr());
         txtNoSip.setText(editingDokter.getNoSip());

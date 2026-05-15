@@ -31,6 +31,7 @@ erDiagram
         varchar_100 nama_lengkap "NOT NULL"
         enum role "admin | petugas — DEFAULT petugas"
         tinyint is_active "DEFAULT 1"
+        enum status_delete "NULL | delete — DEFAULT NULL"
         datetime created_at "DEFAULT CURRENT_TIMESTAMP"
     }
 
@@ -54,6 +55,7 @@ erDiagram
         text riwayat_penyakit
         enum jenis_pasien "umum | bpjs — DEFAULT umum"
         varchar_20 no_bpjs
+        enum status_delete "NULL | delete — DEFAULT NULL"
         datetime created_at "DEFAULT CURRENT_TIMESTAMP"
         datetime updated_at "ON UPDATE CURRENT_TIMESTAMP"
     }
@@ -68,6 +70,7 @@ erDiagram
         varchar_20 no_hp
         decimal_10 tarif_konsultasi "NOT NULL DEFAULT 0"
         enum status "aktif | nonaktif — DEFAULT aktif"
+        enum status_delete "NULL | delete — DEFAULT NULL"
         datetime created_at "DEFAULT CURRENT_TIMESTAMP"
     }
 
@@ -78,6 +81,7 @@ erDiagram
         time jam_mulai "NOT NULL"
         time jam_selesai "NOT NULL"
         int kuota_pasien "DEFAULT 20"
+        enum status_delete "NULL | delete — DEFAULT NULL"
     }
 
     perawat {
@@ -89,6 +93,7 @@ erDiagram
         varchar_60 poli_tugas
         varchar_20 no_hp
         enum status "aktif | nonaktif | cuti — DEFAULT aktif"
+        enum status_delete "NULL | delete — DEFAULT NULL"
         datetime created_at "DEFAULT CURRENT_TIMESTAMP"
     }
 
@@ -104,6 +109,7 @@ erDiagram
         int stok_minimum "DEFAULT 10"
         date kadaluarsa
         varchar_20 lokasi_rak
+        enum status_delete "NULL | delete — DEFAULT NULL"
         datetime created_at "DEFAULT CURRENT_TIMESTAMP"
         datetime updated_at "ON UPDATE CURRENT_TIMESTAMP"
     }
@@ -178,6 +184,8 @@ erDiagram
     obat ||--o{ stok_log : "dicatat"
     users ||--o{ stok_log : "dicatat oleh"
 ```
+
+Catatan soft-delete master: tabel `users`, `pasien`, `dokter`, `jadwal_dokter`, `perawat`, dan `obat` memakai `status_delete`. Nilai `NULL` berarti tampil di list/lookup; nilai `delete` berarti disembunyikan, tetapi transaksi lama tetap mempertahankan FK ke row master tersebut.
 
 ---
 

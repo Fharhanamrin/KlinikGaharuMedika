@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Path;
 import java.sql.Connection;
+import java.sql.DatabaseMetaData;
 import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -67,9 +68,8 @@ public class TableReportService {
     public JasperPrint buildReport(ReportType type, LocalDate tanggalDari, LocalDate tanggalSampai)
             throws SQLException, JRException, IOException {
         validatePeriod(tanggalDari, tanggalSampai);
-        ReportDefinition definition = definitionFor(type);
-
         try (Connection connection = DatabaseConnection.getConnection()) {
+            ReportDefinition definition = definitionFor(connection, type);
             List<Map<String, ?>> rows = loadRows(connection, definition, tanggalDari, tanggalSampai);
             Map<String, Object> parameters = buildParameters(definition, tanggalDari, tanggalSampai, rows);
             return JasperFillManager.fillReport(getCompiledReport(), parameters, new JRMapCollectionDataSource(rows));
@@ -143,7 +143,7 @@ public class TableReportService {
                         : "Data per: " + formatDate(LocalDate.now())
         );
         parameters.put("DICETAK_LABEL", "Dicetak: " + PRINTED_AT_FORMAT.format(LocalDateTime.now()));
-        parameters.put("TEMPAT_TANGGAL_LABEL", "Jakarta, " + formatDate(LocalDate.now()));
+        parameters.put("TEMPAT_TANGGAL_LABEL", "Jakarta, " + formatSignatureDate(LocalDate.now()));
         for (int i = 0; i < definition.columns().length; i++) {
             parameters.put("COLUMN_" + (i + 1), definition.columns()[i]);
         }
@@ -165,17 +165,20 @@ public class TableReportService {
         }
     }
 
-    private ReportDefinition definitionFor(ReportType type) {
+    private ReportDefinition definitionFor(Connection connection, ReportType type) throws SQLException {
         return switch (type) {
             case PASIEN -> new ReportDefinition(
                     type,
-                    false,
+                    true,
                     new String[]{"No. RM", "Nama", "NIK", "Tgl Lahir", "JK", "Status", "No. HP"},
                     "Total Pasien",
                     "SELECT no_rm AS col1, nama AS col2, CONCAT(LEFT(nik, 6), '...', RIGHT(nik, 4)) AS col3, "
                             + "DATE_FORMAT(tanggal_lahir, '%d/%m/%Y') AS col4, "
                             + "jenis_kelamin AS col5, COALESCE(jenis_pasien, '-') AS col6, COALESCE(no_hp, '-') AS col7 "
-                            + "FROM pasien ORDER BY no_rm ASC"
+                            + "FROM pasien "
+                            + "WHERE DATE(created_at) BETWEEN ? AND ? "
+                            + "AND " + activeFilter(connection, "pasien") + " "
+                            + "ORDER BY no_rm ASC"
             );
             case PEMERIKSAAN -> new ReportDefinition(
                     type,
@@ -189,6 +192,8 @@ public class TableReportService {
                             + "JOIN pasien p ON k.pasien_id = p.id "
                             + "JOIN dokter d ON k.dokter_id = d.id "
                             + "WHERE k.tanggal_kunjungan BETWEEN ? AND ? "
+                            + "AND " + activeFilter(connection, "pasien", "p") + " "
+                            + "AND " + activeFilter(connection, "dokter", "d") + " "
                             + "ORDER BY k.tanggal_kunjungan ASC, k.no_kunjungan ASC"
             );
             case OBAT -> new ReportDefinition(
@@ -201,9 +206,10 @@ public class TableReportService {
                             + "CAST(o.stok_saat_ini AS CHAR) AS col6, "
                             + "CONCAT('Rp ', REPLACE(FORMAT(o.harga_jual, 0), ',', '.')) AS col7 "
                             + "FROM obat o "
-                            + "LEFT JOIN resep_obat ro ON ro.obat_id = o.id "
-                            + "LEFT JOIN kunjungan k ON k.id = ro.kunjungan_id "
-                            + "WHERE k.tanggal_kunjungan BETWEEN ? AND ? OR k.id IS NULL "
+                            + "JOIN resep_obat ro ON ro.obat_id = o.id "
+                            + "JOIN kunjungan k ON k.id = ro.kunjungan_id "
+                            + "WHERE k.tanggal_kunjungan BETWEEN ? AND ? "
+                            + "AND " + activeFilter(connection, "obat", "o") + " "
                             + "GROUP BY o.id, o.kode_obat, o.nama_obat, o.jenis, o.satuan, o.stok_saat_ini, o.harga_jual "
                             + "ORDER BY o.kode_obat ASC"
             );
@@ -217,6 +223,46 @@ public class TableReportService {
 
     private String formatDate(LocalDate date) {
         return HUMAN_DATE_FORMAT.format(date);
+    }
+
+    private String formatSignatureDate(LocalDate date) {
+        return capitalizeWords(DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy", REPORT_LOCALE).format(date));
+    }
+
+    private String capitalizeWords(String value) {
+        String[] words = value.split(" ");
+        StringBuilder result = new StringBuilder();
+        for (String word : words) {
+            if (!result.isEmpty()) {
+                result.append(' ');
+            }
+            result.append(capitalizeFirst(word));
+        }
+        return result.toString();
+    }
+
+    private String capitalizeFirst(String value) {
+        if (value == null || value.isBlank()) {
+            return value;
+        }
+        return value.substring(0, 1).toUpperCase(REPORT_LOCALE) + value.substring(1);
+    }
+
+    private String activeFilter(Connection connection, String tableName) throws SQLException {
+        return activeFilter(connection, tableName, tableName);
+    }
+
+    private String activeFilter(Connection connection, String tableName, String alias) throws SQLException {
+        return hasColumn(connection, tableName, "status_delete")
+                ? alias + ".status_delete IS NULL"
+                : "1=1";
+    }
+
+    private boolean hasColumn(Connection connection, String tableName, String columnName) throws SQLException {
+        DatabaseMetaData metaData = connection.getMetaData();
+        try (ResultSet rs = metaData.getColumns(connection.getCatalog(), null, tableName, columnName)) {
+            return rs.next();
+        }
     }
 
     private String safe(String value) {

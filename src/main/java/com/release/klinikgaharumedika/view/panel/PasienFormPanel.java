@@ -154,7 +154,7 @@ public class PasienFormPanel extends javax.swing.JPanel {
         }
 
         lblFormTitle.setText("Edit Pasien");
-        btnSimpanData.setText("Simpan Perubahan");
+        btnSimpanData.setText("Simpan");
         txtNamaLengkap.setText(editingPasien.getNama());
         txtNik.setText(editingPasien.getNik());
         txtTempatLahir.setText(editingPasien.getTempatLahir());

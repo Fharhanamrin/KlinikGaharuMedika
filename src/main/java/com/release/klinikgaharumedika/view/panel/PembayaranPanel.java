@@ -3,12 +3,14 @@ package com.release.klinikgaharumedika.view.panel;
 import com.release.klinikgaharumedika.controller.PembayaranController;
 import com.release.klinikgaharumedika.model.PageResult;
 import com.release.klinikgaharumedika.model.Pembayaran;
+import com.release.klinikgaharumedika.view.DashboardForm;
 import java.awt.Color;
 import java.awt.Component;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -16,6 +18,7 @@ import javax.swing.BorderFactory;
 import javax.swing.JTable;
 import javax.swing.SpinnerDateModel;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
@@ -42,21 +45,31 @@ public class PembayaranPanel extends javax.swing.JPanel {
     private PembayaranController controller;
     private String keyword = "";
     private LocalDate filterDate = null;
+    private final String focusedInvoice;
+    private List<Pembayaran> currentData = new ArrayList<>();
 
     private static final NumberFormat CURRENCY = NumberFormat.getInstance(new Locale("id", "ID"));
 
     public PembayaranPanel(boolean listMode) { this(); }
 
     public PembayaranPanel() {
+        this(null);
+    }
+
+    public PembayaranPanel(Pembayaran focusedPayment) {
+        this.focusedInvoice = focusedPayment != null ? focusedPayment.getNoInvoice() : null;
         initComponents();
         setupTable();
         setupSearch();
         setupSpinner();
         FormUiStyle.applyFormStyle(this);
+        FormUiStyle.stylePrimaryButton(btnLanjutkanPembayaran);
+        setContinueButtonVisible(false);
         if (java.beans.Beans.isDesignTime()) {
             return;
         }
         controller = new PembayaranController();
+        applyFocusedInvoiceSearch();
         setupListeners();
         loadStats();
         loadPage();
@@ -135,6 +148,12 @@ public class PembayaranPanel extends javax.swing.JPanel {
             @Override public void changedUpdate(javax.swing.event.DocumentEvent e) { onSearch(); }
         });
 
+        tblData.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                updateContinueButtonState();
+            }
+        });
+        btnLanjutkanPembayaran.addActionListener(e -> openSelectedPayment());
         btnPrevPage.addActionListener(e -> {
             if (currentPage > 1) { currentPage--; loadPage(); }
         });
@@ -164,6 +183,14 @@ public class PembayaranPanel extends javax.swing.JPanel {
         keyword = txtSearch.getText().trim();
         currentPage = 1;
         loadPage();
+    }
+
+    private void applyFocusedInvoiceSearch() {
+        if (focusedInvoice == null || focusedInvoice.isBlank()) {
+            return;
+        }
+        keyword = focusedInvoice.trim();
+        txtSearch.setText(keyword);
     }
 
     private void loadStats() {
@@ -206,6 +233,8 @@ public class PembayaranPanel extends javax.swing.JPanel {
                     totalItems = result.getTotalItems();
                     totalPages = result.getTotalPages();
                     updatePagination();
+                    selectFocusedPayment();
+                    updateContinueButtonState();
                     long aktif = result.getItems().stream()
                             .filter(p -> "lunas".equalsIgnoreCase(p.getStatus())).count();
                     lblSubtitle.setText(totalItems + " transaksi, " + aktif + " lunas");
@@ -220,6 +249,7 @@ public class PembayaranPanel extends javax.swing.JPanel {
         DefaultTableModel model = (DefaultTableModel) tblData.getModel();
         model.setRowCount(0);
         List<Pembayaran> list = result.getItems();
+        currentData = new ArrayList<>(list);
         for (Pembayaran p : list) {
             model.addRow(new Object[]{
                 p.getNoInvoice(),
@@ -228,7 +258,7 @@ public class PembayaranPanel extends javax.swing.JPanel {
                 "Rp " + CURRENCY.format(p.getTotalTagihan() != null ? p.getTotalTagihan() : BigDecimal.ZERO),
                 p.getMetodeBayarDisplay(),
                 p.getStatus(),
-                "lunas".equalsIgnoreCase(p.getStatus()) ? "Struk" : "Bayar"
+                "lunas".equalsIgnoreCase(p.getStatus()) ? "" : "Bayar"
             });
         }
     }
@@ -239,6 +269,57 @@ public class PembayaranPanel extends javax.swing.JPanel {
         lblPageInfo.setText("Menampilkan " + from + "-" + to + " dari " + totalItems + " data");
         btnPrevPage.setEnabled(currentPage > 1);
         btnNextPage.setEnabled(currentPage < totalPages);
+    }
+
+    private Pembayaran selectedPayment() {
+        int viewRow = tblData.getSelectedRow();
+        if (viewRow < 0) {
+            return null;
+        }
+        int modelRow = tblData.convertRowIndexToModel(viewRow);
+        if (modelRow < 0 || modelRow >= currentData.size()) {
+            return null;
+        }
+        return currentData.get(modelRow);
+    }
+
+    private void updateContinueButtonState() {
+        Pembayaran selected = selectedPayment();
+        setContinueButtonVisible(selected != null && "pending".equalsIgnoreCase(selected.getStatus()));
+    }
+
+    private void setContinueButtonVisible(boolean visible) {
+        btnLanjutkanPembayaran.setVisible(visible);
+        btnLanjutkanPembayaran.setEnabled(visible);
+        panelContentHeader.revalidate();
+        panelContentHeader.repaint();
+    }
+
+    private void openSelectedPayment() {
+        Pembayaran selected = selectedPayment();
+        if (selected == null || !"pending".equalsIgnoreCase(selected.getStatus())) {
+            updateContinueButtonState();
+            return;
+        }
+        java.awt.Window window = SwingUtilities.getWindowAncestor(this);
+        if (window instanceof DashboardForm dashboardForm) {
+            dashboardForm.showPembayaranFormPage(selected);
+        }
+    }
+
+    private void selectFocusedPayment() {
+        if (focusedInvoice == null || focusedInvoice.isBlank() || currentData.isEmpty()) {
+            return;
+        }
+        for (int i = 0; i < currentData.size(); i++) {
+            Pembayaran pembayaran = currentData.get(i);
+            if (focusedInvoice.equalsIgnoreCase(pembayaran.getNoInvoice())) {
+                int viewRow = tblData.convertRowIndexToView(i);
+                tblData.setRowSelectionInterval(viewRow, viewRow);
+                tblData.scrollRectToVisible(tblData.getCellRect(viewRow, 0, true));
+                return;
+            }
+        }
     }
 
     private static class StatusPembayaranRenderer extends DefaultTableCellRenderer {
@@ -320,6 +401,7 @@ public class PembayaranPanel extends javax.swing.JPanel {
         panelContent = new javax.swing.JPanel();
         panelContentHeader = new javax.swing.JPanel();
         lblContentTitle = new javax.swing.JLabel();
+        btnLanjutkanPembayaran = new javax.swing.JButton();
         txtSearch = new javax.swing.JTextField();
         jScrollPane1 = new javax.swing.JScrollPane();
         tblData = new javax.swing.JTable();
@@ -501,6 +583,9 @@ public class PembayaranPanel extends javax.swing.JPanel {
         lblContentTitle.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         lblContentTitle.setText("Riwayat Pembayaran");
 
+        btnLanjutkanPembayaran.setText("Lanjut Bayar");
+        btnLanjutkanPembayaran.setEnabled(false);
+
         txtSearch.setToolTipText("Cari...");
 
         javax.swing.GroupLayout panelContentHeaderLayout = new javax.swing.GroupLayout(panelContentHeader);
@@ -510,11 +595,14 @@ public class PembayaranPanel extends javax.swing.JPanel {
             .addGroup(panelContentHeaderLayout.createSequentialGroup()
                 .addComponent(lblContentTitle)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(btnLanjutkanPembayaran, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(8, 8, 8)
                 .addComponent(txtSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
         panelContentHeaderLayout.setVerticalGroup(
             panelContentHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
             .addComponent(lblContentTitle)
+            .addComponent(btnLanjutkanPembayaran, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
             .addComponent(txtSearch, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
         );
 
@@ -636,6 +724,7 @@ public class PembayaranPanel extends javax.swing.JPanel {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnExport;
+    private javax.swing.JButton btnLanjutkanPembayaran;
     private javax.swing.JButton btnNextPage;
     private javax.swing.JButton btnPrevPage;
     private javax.swing.JButton btnResetFilter;

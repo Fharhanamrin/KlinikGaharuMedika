@@ -42,7 +42,7 @@ BEGIN
   SET i = 1;
   WHILE i <= 30 DO
     SET created_time = DATE_ADD('2026-04-01 08:00:00', INTERVAL (i - 1) * 5 MINUTE);
-    INSERT INTO users (id, username, password_hash, nama_lengkap, role, is_active, created_at)
+    INSERT INTO users (id, username, password_hash, nama_lengkap, role, is_active, status_delete, created_at)
     VALUES (
       i,
       CASE
@@ -71,6 +71,7 @@ BEGIN
       END,
       CASE WHEN i = 1 THEN 'admin' ELSE 'petugas' END,
       CASE WHEN i IN (18, 27) THEN 0 ELSE 1 END,
+      CASE WHEN i = 29 THEN 'delete' ELSE NULL END,
       created_time
     );
     SET i = i + 1;
@@ -86,7 +87,7 @@ BEGIN
       id, no_rm, nik, nama, jenis_kelamin, tanggal_lahir, tempat_lahir, golongan_darah,
       alamat, kelurahan, kecamatan, kota, provinsi, kode_pos, no_hp, nama_kontak_darurat,
       no_hp_darurat, hubungan_darurat, pekerjaan, alergi_obat, riwayat_penyakit,
-      jenis_pasien, no_bpjs, created_at, updated_at
+      jenis_pasien, no_bpjs, status_delete, created_at, updated_at
     )
     VALUES (
       i,
@@ -143,6 +144,7 @@ BEGIN
         WHEN MOD(i, 3) = 0 THEN CONCAT('0001456799', LPAD(i, 3, '0'))
         ELSE NULL
       END,
+      CASE WHEN i = 30 THEN 'delete' ELSE NULL END,
       created_time, created_time
     );
     SET i = i + 1;
@@ -156,7 +158,7 @@ BEGIN
   WHILE i <= 30 DO
     SET created_time = DATE_ADD('2026-04-01 09:10:00', INTERVAL (i - 1) * 5 MINUTE);
     INSERT INTO dokter (id, kode_dokter, nama, spesialisasi, poli_unit, no_str, no_sip, no_hp,
-                        tarif_konsultasi, status, created_at)
+                        tarif_konsultasi, status, status_delete, created_at)
     VALUES (
       i,
       CONCAT('DR', LPAD(i, 3, '0')),
@@ -177,6 +179,7 @@ BEGIN
       CONCAT('08122222', LPAD(i, 4, '0')),
       150000 + MOD(i-1, 10) * 10000,
       CASE WHEN i IN (12, 21, 30) THEN 'nonaktif' ELSE 'aktif' END,
+      CASE WHEN i = 29 THEN 'delete' ELSE NULL END,
       created_time
     );
     SET i = i + 1;
@@ -190,7 +193,7 @@ BEGIN
   -- ============================================
   SET i = 1;
   WHILE i <= 30 DO
-    INSERT INTO jadwal_dokter (id, dokter_id, hari, jam_mulai, jam_selesai, kuota_pasien)
+    INSERT INTO jadwal_dokter (id, dokter_id, hari, jam_mulai, jam_selesai, kuota_pasien, status_delete)
     VALUES (
       i,
       CASE WHEN i <= 25 THEN i ELSE i - 25 END,
@@ -208,7 +211,8 @@ BEGIN
         WHEN MOD(i-1,3) = 1 THEN '17:00:00'
         ELSE '12:00:00'
       END,
-      18 + MOD(i, 8)
+      18 + MOD(i, 8),
+      CASE WHEN i = 30 THEN 'delete' ELSE NULL END
     );
     SET i = i + 1;
   END WHILE;
@@ -221,7 +225,7 @@ BEGIN
   WHILE i <= 30 DO
     SET created_time = DATE_ADD('2026-04-01 09:30:00', INTERVAL (i - 1) * 5 MINUTE);
     INSERT INTO perawat (id, kode_perawat, nama, no_sipp, shift, poli_tugas, no_hp,
-                         status, created_at)
+                         status, status_delete, created_at)
     VALUES (
       i,
       CONCAT('PR', LPAD(i, 3, '0')),
@@ -239,6 +243,7 @@ BEGIN
                         'Poli Jantung','Poli Saraf','Poli Kulit'),
       CONCAT('08123333', LPAD(i, 4, '0')),
       CASE WHEN i IN (9, 19) THEN 'cuti' WHEN i = 28 THEN 'nonaktif' ELSE 'aktif' END,
+      CASE WHEN i = 30 THEN 'delete' ELSE NULL END,
       created_time
     );
     SET i = i + 1;
@@ -287,7 +292,7 @@ BEGIN
     END;
 
     INSERT INTO obat (id, kode_obat, nama_obat, jenis, satuan, kandungan_dosis, harga_beli, harga_jual,
-                      stok_saat_ini, stok_minimum, kadaluarsa, supplier, lokasi_rak, keterangan, created_at, updated_at)
+                      stok_saat_ini, stok_minimum, kadaluarsa, supplier, lokasi_rak, keterangan, status_delete, created_at, updated_at)
     VALUES (
       i,
       CONCAT('OB', LPAD(i, 3, '0')),
@@ -333,6 +338,7 @@ BEGIN
                          'Simpan di tempat kering','Periksa tanggal kedaluwarsa sebelum serah',
                          'Obat keras, gunakan sesuai resep','Simpan rapat setelah dibuka',
                          'Pisahkan dari obat sirup','Susun berdasarkan FEFO'),
+      CASE WHEN i = 30 THEN 'delete' ELSE NULL END,
       created_time, created_time
     );
     SET i = i + 1;

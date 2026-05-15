@@ -18,7 +18,7 @@ public class DokterRepository {
         List<Dokter> items = new ArrayList<>();
 
         try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(buildFindAllSql(hasPoliUnit(conn)))) {
+             PreparedStatement ps = conn.prepareStatement(buildFindAllSql(hasStatusDelete(conn, "dokter"), hasPoliUnit(conn)))) {
             boolean hasPoliUnit = hasPoliUnit(conn);
             String like = "%" + keyword + "%";
             int index = 1;
@@ -43,7 +43,7 @@ public class DokterRepository {
 
     public int countAll(String keyword) throws SQLException {
         try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(buildCountSql(hasPoliUnit(conn)))) {
+             PreparedStatement ps = conn.prepareStatement(buildCountSql(hasStatusDelete(conn, "dokter"), hasPoliUnit(conn)))) {
             boolean hasPoliUnit = hasPoliUnit(conn);
             String like = "%" + keyword + "%";
             int index = 1;
@@ -140,7 +140,9 @@ public class DokterRepository {
 
     public boolean delete(int id) throws SQLException {
         try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement("DELETE FROM dokter WHERE id=?")) {
+             PreparedStatement ps = conn.prepareStatement(hasStatusDelete(conn, "dokter")
+                     ? "UPDATE dokter SET status_delete='delete' WHERE id=?"
+                     : "DELETE FROM dokter WHERE id=?")) {
             ps.setInt(1, id);
             return ps.executeUpdate() > 0;
         }
@@ -165,7 +167,7 @@ public class DokterRepository {
         List<Dokter> list = new ArrayList<>();
         try (Connection conn = DatabaseConnection.getConnection();
              Statement st = conn.createStatement();
-             ResultSet rs = st.executeQuery("SELECT * FROM dokter WHERE status='aktif' ORDER BY nama")) {
+             ResultSet rs = st.executeQuery("SELECT * FROM dokter WHERE status='aktif' AND " + activeFilter(conn, "dokter") + " ORDER BY nama")) {
             while (rs.next()) list.add(mapRow(rs));
         }
         return list;
@@ -190,7 +192,9 @@ public class DokterRepository {
     }
 
     private void deleteSchedules(Connection conn, int dokterId) throws SQLException {
-        try (PreparedStatement ps = conn.prepareStatement("DELETE FROM jadwal_dokter WHERE dokter_id=?")) {
+        try (PreparedStatement ps = conn.prepareStatement(hasStatusDelete(conn, "jadwal_dokter")
+                ? "UPDATE jadwal_dokter SET status_delete='delete' WHERE dokter_id=?"
+                : "DELETE FROM jadwal_dokter WHERE dokter_id=?")) {
             ps.setInt(1, dokterId);
             ps.executeUpdate();
         }
@@ -216,7 +220,8 @@ public class DokterRepository {
 
     private List<JadwalDokter> findSchedulesByDokterId(Connection conn, int dokterId) throws SQLException {
         List<JadwalDokter> schedules = new ArrayList<>();
-        String sql = "SELECT id, dokter_id, hari, jam_mulai, jam_selesai, kuota_pasien FROM jadwal_dokter WHERE dokter_id=? ORDER BY id ASC";
+        String sql = "SELECT id, dokter_id, hari, jam_mulai, jam_selesai, kuota_pasien FROM jadwal_dokter WHERE dokter_id=? AND "
+                + activeFilter(conn, "jadwal_dokter") + " ORDER BY id ASC";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, dokterId);
             try (ResultSet rs = ps.executeQuery()) {
@@ -269,15 +274,27 @@ public class DokterRepository {
         return SchemaSupport.hasColumn(conn, "dokter", "poli_unit");
     }
 
-    private String buildFindAllSql(boolean hasPoliUnit) {
-        return "SELECT * FROM dokter WHERE (kode_dokter LIKE ? OR nama LIKE ? OR spesialisasi LIKE ?"
+    private boolean hasStatusDelete(Connection conn, String tableName) throws SQLException {
+        return SchemaSupport.hasColumn(conn, tableName, "status_delete");
+    }
+
+    private String activeFilter(Connection conn, String tableName) throws SQLException {
+        return hasStatusDelete(conn, tableName) ? "status_delete IS NULL" : "1=1";
+    }
+
+    private String buildFindAllSql(boolean hasStatusDelete, boolean hasPoliUnit) {
+        return "SELECT * FROM dokter WHERE "
+                + (hasStatusDelete ? "status_delete IS NULL" : "1=1")
+                + " AND (kode_dokter LIKE ? OR nama LIKE ? OR spesialisasi LIKE ?"
                 + (hasPoliUnit ? " OR COALESCE(poli_unit, '') LIKE ?" : "")
                 + " OR no_str LIKE ? OR no_sip LIKE ? OR no_hp LIKE ? OR status LIKE ?)"
                 + " ORDER BY kode_dokter ASC LIMIT ? OFFSET ?";
     }
 
-    private String buildCountSql(boolean hasPoliUnit) {
-        return "SELECT COUNT(*) FROM dokter WHERE (kode_dokter LIKE ? OR nama LIKE ? OR spesialisasi LIKE ?"
+    private String buildCountSql(boolean hasStatusDelete, boolean hasPoliUnit) {
+        return "SELECT COUNT(*) FROM dokter WHERE "
+                + (hasStatusDelete ? "status_delete IS NULL" : "1=1")
+                + " AND (kode_dokter LIKE ? OR nama LIKE ? OR spesialisasi LIKE ?"
                 + (hasPoliUnit ? " OR COALESCE(poli_unit, '') LIKE ?" : "")
                 + " OR no_str LIKE ? OR no_sip LIKE ? OR no_hp LIKE ? OR status LIKE ?)";
     }

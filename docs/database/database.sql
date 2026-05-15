@@ -14,7 +14,9 @@ CREATE TABLE users (
   nama_lengkap  VARCHAR(100) NOT NULL,
   role          ENUM('admin','petugas') NOT NULL DEFAULT 'petugas',
   is_active     TINYINT(1) NOT NULL DEFAULT 1,
-  created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+  status_delete ENUM('delete') DEFAULT NULL,
+  created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_users_status_delete (status_delete)
 ) ENGINE=InnoDB;
 
 -- 2. PASIEN
@@ -42,9 +44,11 @@ CREATE TABLE pasien (
   riwayat_penyakit  TEXT,
   jenis_pasien      ENUM('umum','bpjs','asuransi') NOT NULL DEFAULT 'umum',
   no_bpjs           VARCHAR(20),
+  status_delete     ENUM('delete') DEFAULT NULL,
   created_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-                    ON UPDATE CURRENT_TIMESTAMP
+                    ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_pasien_status_delete (status_delete)
 ) ENGINE=InnoDB;
 
 -- 3. DOKTER
@@ -59,7 +63,9 @@ CREATE TABLE dokter (
   no_hp             VARCHAR(20),
   tarif_konsultasi  DECIMAL(10,0) NOT NULL DEFAULT 0,
   status            ENUM('aktif','nonaktif') NOT NULL DEFAULT 'aktif',
-  created_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+  status_delete     ENUM('delete') DEFAULT NULL,
+  created_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_dokter_status_delete (status_delete)
 ) ENGINE=InnoDB;
 
 -- 4. JADWAL_DOKTER
@@ -70,6 +76,8 @@ CREATE TABLE jadwal_dokter (
   jam_mulai    TIME NOT NULL,
   jam_selesai  TIME NOT NULL,
   kuota_pasien INT NOT NULL DEFAULT 20,
+  status_delete ENUM('delete') DEFAULT NULL,
+  INDEX idx_jadwal_dokter_status_delete (status_delete),
   FOREIGN KEY (dokter_id) REFERENCES dokter(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
@@ -83,7 +91,9 @@ CREATE TABLE perawat (
   poli_tugas  VARCHAR(60),
   no_hp       VARCHAR(20),
   status      ENUM('aktif','nonaktif','cuti') NOT NULL DEFAULT 'aktif',
-  created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+  status_delete ENUM('delete') DEFAULT NULL,
+  created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_perawat_status_delete (status_delete)
 ) ENGINE=InnoDB;
 
 -- 6. OBAT
@@ -102,9 +112,11 @@ CREATE TABLE obat (
   supplier      VARCHAR(100),
   lokasi_rak    VARCHAR(20),
   keterangan    TEXT,
+  status_delete ENUM('delete') DEFAULT NULL,
   created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-                ON UPDATE CURRENT_TIMESTAMP
+                ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_obat_status_delete (status_delete)
 ) ENGINE=InnoDB;
 
 -- 7. KUNJUNGAN

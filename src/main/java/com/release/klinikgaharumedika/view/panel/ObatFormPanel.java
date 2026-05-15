@@ -68,7 +68,7 @@ public class ObatFormPanel extends javax.swing.JPanel {
         }
 
         lblFormTitle.setText("Edit Obat");
-        btnSimpanData.setText("Simpan Perubahan");
+        btnSimpanData.setText("Simpan");
         txtNamaObat.setText(editingObat.getNamaObat());
         txtKandungan.setText(editingObat.getKandunganDosis());
         txtKodeObat.setText(editingObat.getKodeObat());

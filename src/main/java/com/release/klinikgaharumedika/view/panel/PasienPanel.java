@@ -230,8 +230,8 @@ public class PasienPanel extends javax.swing.JPanel {
     private void deletePasien(Pasien pasien) {
         int confirm = JOptionPane.showConfirmDialog(
                 this,
-                "Hapus data pasien " + pasien.getNama() + "?",
-                "Konfirmasi Hapus",
+                "Arsipkan data pasien " + pasien.getNama() + "?",
+                "Konfirmasi Arsip",
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.WARNING_MESSAGE
         );
@@ -245,12 +245,12 @@ public class PasienPanel extends javax.swing.JPanel {
                     currentPage--;
                 }
                 loadData();
-                JOptionPane.showMessageDialog(this, "Data pasien berhasil dihapus.", "Sukses", JOptionPane.INFORMATION_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Data pasien berhasil diarsipkan.", "Sukses", JOptionPane.INFORMATION_MESSAGE);
                 return;
             }
-            JOptionPane.showMessageDialog(this, "Data pasien gagal dihapus.", "Gagal", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Data pasien gagal diarsipkan.", "Gagal", JOptionPane.ERROR_MESSAGE);
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, "Gagal menghapus pasien.\n" + ex.getMessage(), "Gagal", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Gagal mengarsipkan pasien.\n" + ex.getMessage(), "Gagal", JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -397,6 +397,11 @@ public class PasienPanel extends javax.swing.JPanel {
                 "No. RM", "Nama", "NIK", "TGL LAHIR", "JK", "Gol.Darah", "No. HP", "Status", "Aksi"
             }
         ));
+        tblData.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tblDataMouseClicked(evt);
+            }
+        });
         jScrollPane2.setViewportView(tblData);
 
         javax.swing.GroupLayout panelContentLayout = new javax.swing.GroupLayout(panelContent);

@@ -302,7 +302,7 @@
                 </Component>
                 <Component class="javax.swing.JButton" name="btnSimpanKunjungan">
                   <Properties>
-                    <Property name="text" type="java.lang.String" value="Simpan &amp; Lanjut Bayar &gt;"/>
+                    <Property name="text" type="java.lang.String" value="Simpan Kunjungan"/>
                   </Properties>
                   <Events>
                     <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnSimpanKunjunganActionPerformed"/>

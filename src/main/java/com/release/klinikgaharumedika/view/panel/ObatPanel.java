@@ -244,8 +244,8 @@ public class ObatPanel extends javax.swing.JPanel {
     private void deleteObat(Obat obat) {
         int confirm = JOptionPane.showConfirmDialog(
                 this,
-                "Hapus data obat " + obat.getNamaObat() + "?",
-                "Konfirmasi Hapus",
+                "Arsipkan data obat " + obat.getNamaObat() + "?",
+                "Konfirmasi Arsip",
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.WARNING_MESSAGE
         );
@@ -260,19 +260,20 @@ public class ObatPanel extends javax.swing.JPanel {
                     currentPage--;
                 }
                 loadData();
+                JOptionPane.showMessageDialog(this, "Data obat berhasil diarsipkan.", "Sukses", JOptionPane.INFORMATION_MESSAGE);
                 return;
             }
 
             JOptionPane.showMessageDialog(
                     this,
-                    "Gagal menghapus obat.",
+                    "Gagal mengarsipkan obat.",
                     "Gagal",
                     JOptionPane.ERROR_MESSAGE
             );
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(
                     this,
-                    "Gagal menghapus obat.\n" + ex.getMessage(),
+                    "Gagal mengarsipkan obat.\n" + ex.getMessage(),
                     "Gagal",
                     JOptionPane.ERROR_MESSAGE
             );

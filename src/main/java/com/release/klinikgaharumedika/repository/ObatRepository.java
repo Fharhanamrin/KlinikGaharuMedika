@@ -17,6 +17,7 @@ public class ObatRepository {
 
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(buildFindAllSql(
+                     hasStatusDelete(conn, "obat"),
                      hasKandunganDosis(conn),
                      hasSupplier(conn)
              ))) {
@@ -47,6 +48,7 @@ public class ObatRepository {
     public int countAll(String keyword) throws SQLException {
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(buildCountSql(
+                     hasStatusDelete(conn, "obat"),
                      hasKandunganDosis(conn),
                      hasSupplier(conn)
              ))) {
@@ -142,7 +144,9 @@ public class ObatRepository {
 
     public boolean delete(int id) throws SQLException {
         try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement("DELETE FROM obat WHERE id=?")) {
+             PreparedStatement ps = conn.prepareStatement(hasStatusDelete(conn, "obat")
+                     ? "UPDATE obat SET status_delete='delete' WHERE id=?"
+                     : "DELETE FROM obat WHERE id=?")) {
             ps.setInt(1, id);
             return ps.executeUpdate() > 0;
         }
@@ -160,6 +164,18 @@ public class ObatRepository {
     }
 
     public List<Obat> findAllForLookup() throws SQLException {
+        List<Obat> items = new ArrayList<>();
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement("SELECT * FROM obat WHERE " + activeFilter(conn, "obat") + " ORDER BY nama_obat ASC");
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                items.add(mapRow(rs));
+            }
+        }
+        return items;
+    }
+
+    public List<Obat> findAllIncludingDeleted() throws SQLException {
         List<Obat> items = new ArrayList<>();
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement("SELECT * FROM obat ORDER BY nama_obat ASC");
@@ -227,16 +243,28 @@ public class ObatRepository {
         return SchemaSupport.hasColumn(conn, "obat", "keterangan");
     }
 
-    private String buildFindAllSql(boolean hasKandunganDosis, boolean hasSupplier) {
-        return "SELECT * FROM obat WHERE (kode_obat LIKE ? OR nama_obat LIKE ? OR jenis LIKE ? OR satuan LIKE ?"
+    private boolean hasStatusDelete(Connection conn, String tableName) throws SQLException {
+        return SchemaSupport.hasColumn(conn, tableName, "status_delete");
+    }
+
+    private String activeFilter(Connection conn, String tableName) throws SQLException {
+        return hasStatusDelete(conn, tableName) ? "status_delete IS NULL" : "1=1";
+    }
+
+    private String buildFindAllSql(boolean hasStatusDelete, boolean hasKandunganDosis, boolean hasSupplier) {
+        return "SELECT * FROM obat WHERE "
+                + (hasStatusDelete ? "status_delete IS NULL" : "1=1")
+                + " AND (kode_obat LIKE ? OR nama_obat LIKE ? OR jenis LIKE ? OR satuan LIKE ?"
                 + (hasKandunganDosis ? " OR COALESCE(kandungan_dosis, '') LIKE ?" : "")
                 + (hasSupplier ? " OR COALESCE(supplier, '') LIKE ?" : "")
                 + " OR COALESCE(lokasi_rak, '') LIKE ?)"
                 + " ORDER BY kode_obat ASC LIMIT ? OFFSET ?";
     }
 
-    private String buildCountSql(boolean hasKandunganDosis, boolean hasSupplier) {
-        return "SELECT COUNT(*) FROM obat WHERE (kode_obat LIKE ? OR nama_obat LIKE ? OR jenis LIKE ? OR satuan LIKE ?"
+    private String buildCountSql(boolean hasStatusDelete, boolean hasKandunganDosis, boolean hasSupplier) {
+        return "SELECT COUNT(*) FROM obat WHERE "
+                + (hasStatusDelete ? "status_delete IS NULL" : "1=1")
+                + " AND (kode_obat LIKE ? OR nama_obat LIKE ? OR jenis LIKE ? OR satuan LIKE ?"
                 + (hasKandunganDosis ? " OR COALESCE(kandungan_dosis, '') LIKE ?" : "")
                 + (hasSupplier ? " OR COALESCE(supplier, '') LIKE ?" : "")
                 + " OR COALESCE(lokasi_rak, '') LIKE ?)";

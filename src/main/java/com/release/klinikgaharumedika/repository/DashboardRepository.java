@@ -102,19 +102,17 @@ public class DashboardRepository {
             FROM kunjungan k
             JOIN pasien p ON p.id = k.pasien_id
             JOIN dokter d ON d.id = k.dokter_id
-            WHERE k.tanggal_kunjungan = CURDATE()
-              AND k.status IN ('menunggu', 'periksa')
+            WHERE k.status IN ('menunggu', 'periksa')
             """;
 
     private static final String ACTIVE_QUEUE_COUNT_SQL = """
             SELECT COUNT(*) AS total_items
             FROM kunjungan k
-            WHERE k.tanggal_kunjungan = CURDATE()
-              AND k.status IN ('menunggu', 'periksa')
+            WHERE k.status IN ('menunggu', 'periksa')
             """;
 
     private static final String ACTIVE_QUEUE_ORDER_SQL = """
-            ORDER BY k.no_antrian ASC, k.created_at ASC
+            ORDER BY k.tanggal_kunjungan DESC, k.no_antrian ASC, k.created_at ASC
             """;
 
     // Satu query utama untuk empat kartu statistik dashboard.

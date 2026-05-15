@@ -245,8 +245,8 @@ public class DokterPanel extends javax.swing.JPanel {
     private void deleteDokter(Dokter dokter) {
         int confirm = JOptionPane.showConfirmDialog(
                 this,
-                "Hapus data dokter " + dokter.getNama() + "?",
-                "Konfirmasi Hapus",
+                "Arsipkan data dokter " + dokter.getNama() + "?",
+                "Konfirmasi Arsip",
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.WARNING_MESSAGE
         );
@@ -261,19 +261,20 @@ public class DokterPanel extends javax.swing.JPanel {
                     currentPage--;
                 }
                 loadData();
+                JOptionPane.showMessageDialog(this, "Data dokter berhasil diarsipkan.", "Sukses", JOptionPane.INFORMATION_MESSAGE);
                 return;
             }
 
             JOptionPane.showMessageDialog(
                     this,
-                    "Gagal menghapus dokter.",
+                    "Gagal mengarsipkan dokter.",
                     "Gagal",
                     JOptionPane.ERROR_MESSAGE
             );
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(
                     this,
-                    "Gagal menghapus dokter.\n" + ex.getMessage(),
+                    "Gagal mengarsipkan dokter.\n" + ex.getMessage(),
                     "Gagal",
                     JOptionPane.ERROR_MESSAGE
             );

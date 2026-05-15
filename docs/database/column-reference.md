@@ -3,6 +3,25 @@
 
 ---
 
+## Soft-delete master data
+
+### `status_delete`
+```
+ENUM('delete') DEFAULT NULL
+```
+Kolom ini ada di tabel master: `users`, `pasien`, `dokter`, `jadwal_dokter`, `perawat`, dan `obat`.
+
+| Nilai | Arti |
+|-------|------|
+| `NULL` | Data belum dihapus dan boleh tampil di list/lookup |
+| `'delete'` | Data disembunyikan dari list/lookup, tapi row tetap disimpan |
+
+Tujuannya menjaga integritas transaksi historis. Contoh: `kunjungan` lama tetap bisa menunjuk ke `dokter`, `pasien`, atau `obat` walaupun data master tersebut sudah disembunyikan dari UI.
+
+`status_delete` berbeda dari status operasional seperti `users.is_active`, `dokter.status`, dan `perawat.status`. Status operasional menjelaskan apakah entitas boleh dipakai bekerja/praktik, sedangkan `status_delete` hanya menandai row sebagai soft-deleted.
+
+---
+
 ## `users`
 
 ### `role`
@@ -20,7 +39,7 @@ Menentukan hak akses menu di aplikasi. Saat ini hanya 2 level — untuk granular
 ```
 TINYINT(1) DEFAULT 1
 ```
-Flag soft-delete. Nilai `0` berarti akun dinonaktifkan — user tidak bisa login tapi datanya tetap ada di database (tidak dihapus). Dipakai untuk audit trail dan integritas relasi ke tabel lain.
+Flag aktivasi akun. Nilai `0` berarti akun dinonaktifkan — user tidak bisa login tapi datanya tetap ada di database. Untuk menyembunyikan akun dari master data, gunakan `status_delete='delete'`.
 
 ---
 

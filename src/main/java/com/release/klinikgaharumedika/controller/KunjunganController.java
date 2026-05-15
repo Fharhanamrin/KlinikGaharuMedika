@@ -78,4 +78,8 @@ public class KunjunganController {
     public List<Obat> findAllObat() throws SQLException {
         return obatRepository.findAllForLookup();
     }
+
+    public List<Obat> findAllObatIncludingDeleted() throws SQLException {
+        return obatRepository.findAllIncludingDeleted();
+    }
 }

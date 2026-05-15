@@ -522,6 +522,11 @@ public class DashboardForm extends javax.swing.JFrame {
         setActiveMenu(btnPembayaran);
     }
 
+    public void showPembayaranPage(Pembayaran fokusPembayaran) {
+        openPage(new PembayaranPanel(fokusPembayaran), "Pembayaran", "Kelola data pembayaran melalui panel yang bisa kamu edit di designer.");
+        setActiveMenu(btnPembayaran);
+    }
+
     public void showPembayaranListPage() {
         openPage(new PembayaranPanel(true), "Daftar Pembayaran", "Daftar pembayaran pasien yang siap diproses.");
         setActiveMenu(btnPembayaran);

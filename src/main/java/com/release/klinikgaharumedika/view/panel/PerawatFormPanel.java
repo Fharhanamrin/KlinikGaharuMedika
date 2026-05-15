@@ -54,7 +54,7 @@ public class PerawatFormPanel extends javax.swing.JPanel {
         }
 
         lblFormTitle.setText("Edit Perawat");
-        btnSimpanData.setText("Simpan Perubahan");
+        btnSimpanData.setText("Simpan");
         txtNamaLengkap.setText(editingPerawat.getNama());
         txtNoSipp.setText(editingPerawat.getNoSipp());
         txtNoHp.setText(editingPerawat.getNoHp());

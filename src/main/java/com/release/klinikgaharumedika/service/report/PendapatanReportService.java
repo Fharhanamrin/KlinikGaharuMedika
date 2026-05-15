@@ -35,7 +35,7 @@ public class PendapatanReportService {
     private static final DateTimeFormatter HUMAN_DATE_FORMAT =
             DateTimeFormatter.ofPattern("dd MMMM yyyy", REPORT_LOCALE);
     private static final DateTimeFormatter SIGNATURE_DATE_FORMAT =
-            DateTimeFormatter.ofPattern("dd MMMM yyyy", REPORT_LOCALE);
+            DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy", REPORT_LOCALE);
     private static final DateTimeFormatter PRINTED_AT_FORMAT =
             DateTimeFormatter.ofPattern("dd MMMM yyyy HH:mm", REPORT_LOCALE);
     private static final DateTimeFormatter FILE_DATE_FORMAT =
@@ -97,7 +97,7 @@ public class PendapatanReportService {
         );
         parameters.put(
                 "TEMPAT_TANGGAL_LABEL",
-                "Jakarta, " + SIGNATURE_DATE_FORMAT.format(LocalDate.now())
+                "Jakarta, " + formatSignatureDate(LocalDate.now())
         );
         parameters.put("TOTAL_TRANSAKSI", summary.totalTransaksi());
         parameters.put("TOTAL_KONSULTASI", summary.totalKonsultasi());
@@ -162,6 +162,29 @@ public class PendapatanReportService {
 
     private String formatDate(LocalDate date) {
         return HUMAN_DATE_FORMAT.format(date);
+    }
+
+    private String formatSignatureDate(LocalDate date) {
+        return capitalizeWords(SIGNATURE_DATE_FORMAT.format(date));
+    }
+
+    private String capitalizeWords(String value) {
+        String[] words = value.split(" ");
+        StringBuilder result = new StringBuilder();
+        for (String word : words) {
+            if (!result.isEmpty()) {
+                result.append(' ');
+            }
+            result.append(capitalizeFirst(word));
+        }
+        return result.toString();
+    }
+
+    private String capitalizeFirst(String value) {
+        if (value == null || value.isBlank()) {
+            return value;
+        }
+        return value.substring(0, 1).toUpperCase(REPORT_LOCALE) + value.substring(1);
     }
 
     private void validatePeriod(LocalDate tanggalDari, LocalDate tanggalSampai) {
