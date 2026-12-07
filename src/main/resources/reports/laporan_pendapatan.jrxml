@@ -277,7 +277,7 @@
     </pageFooter>
 
     <summary>
-        <band height="180" splitType="Prevent">
+        <band height="192" splitType="Prevent">
             <line>
                 <reportElement x="0" y="8" width="515" height="1" forecolor="#333333"/>
             </line>
@@ -324,28 +324,28 @@
                 <textFieldExpression><![CDATA[$P{TEMPAT_TANGGAL_LABEL}]]></textFieldExpression>
             </textField>
             <staticText>
-                <reportElement x="0" y="98" width="200" height="14"/>
+                <reportElement x="0" y="110" width="200" height="14"/>
                 <textElement textAlignment="Center">
                     <font size="10"/>
                 </textElement>
                 <text><![CDATA[Kepala Klinik]]></text>
             </staticText>
             <staticText>
-                <reportElement x="315" y="98" width="200" height="14"/>
+                <reportElement x="315" y="110" width="200" height="14"/>
                 <textElement textAlignment="Center">
                     <font size="10"/>
                 </textElement>
                 <text><![CDATA[Admin]]></text>
             </staticText>
             <textField>
-                <reportElement x="0" y="160" width="200" height="14"/>
+                <reportElement x="0" y="172" width="200" height="14"/>
                 <textElement textAlignment="Center">
                     <font size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
                 </textElement>
                 <textFieldExpression><![CDATA["(" + $P{KEPALA_KLINIK_NAMA} + ")"]]></textFieldExpression>
             </textField>
             <textField>
-                <reportElement x="315" y="160" width="200" height="14"/>
+                <reportElement x="315" y="172" width="200" height="14"/>
                 <textElement textAlignment="Center">
                     <font size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
                 </textElement>
