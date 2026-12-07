@@ -11,12 +11,15 @@
               rightMargin="40"
               topMargin="32"
               bottomMargin="28"
-              whenNoDataType="AllSectionsNoDetail"
+              whenNoDataType="AllSectionsNoDetail" isSummaryWithPageHeaderAndFooter="true"
               language="java">
 
     <parameter name="KLINIK_NAMA" class="java.lang.String"/>
     <parameter name="KLINIK_INITIAL" class="java.lang.String"/>
     <parameter name="KLINIK_ALAMAT" class="java.lang.String"/>
+    <parameter name="KLINIK_KONTAK" class="java.lang.String"/>
+    <parameter name="KEPALA_KLINIK_NAMA" class="java.lang.String"/>
+    <parameter name="ADMIN_NAMA" class="java.lang.String"/>
     <parameter name="TANGGAL_DARI" class="java.sql.Date"/>
     <parameter name="TANGGAL_SAMPAI" class="java.sql.Date"/>
     <parameter name="PERIODE_LABEL" class="java.lang.String"/>
@@ -62,56 +65,69 @@
     <field name="total_tagihan" class="java.math.BigDecimal"/>
 
     <title>
-        <band height="116">
+        <band height="130">
             <rectangle>
-                <reportElement x="0" y="0" width="30" height="30" forecolor="#1C704D" backcolor="#1C704D" mode="Opaque"/>
+                <reportElement x="0" y="0" width="60" height="60" forecolor="#1C704D" backcolor="#1C704D" mode="Opaque"/>
                 <graphicElement>
                     <pen lineWidth="0.0"/>
                 </graphicElement>
             </rectangle>
             <textField>
-                <reportElement x="0" y="5" width="30" height="20" forecolor="#FFFFFF"/>
+                <reportElement x="0" y="0" width="60" height="60" forecolor="#FFFFFF"/>
                 <textElement textAlignment="Center" verticalAlignment="Middle">
-                    <font size="14" isBold="true"/>
+                    <font size="28" isBold="true" pdfFontName="Helvetica-Bold"/>
                 </textElement>
                 <textFieldExpression><![CDATA[$P{KLINIK_INITIAL}]]></textFieldExpression>
             </textField>
             <textField>
-                <reportElement x="40" y="0" width="320" height="18"/>
-                <textElement verticalAlignment="Middle">
-                    <font size="13" isBold="true"/>
+                <reportElement x="70" y="4" width="375" height="22"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font size="16" isBold="true" pdfFontName="Helvetica-Bold"/>
                 </textElement>
                 <textFieldExpression><![CDATA[$P{KLINIK_NAMA}.toUpperCase()]]></textFieldExpression>
             </textField>
             <textField>
-                <reportElement x="40" y="18" width="475" height="18"/>
-                <textElement>
-                    <font size="8"/>
+                <reportElement x="70" y="28" width="375" height="14"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font size="9"/>
                 </textElement>
                 <textFieldExpression><![CDATA[$P{KLINIK_ALAMAT}]]></textFieldExpression>
             </textField>
+            <textField>
+                <reportElement x="70" y="42" width="375" height="14"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font size="9"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$P{KLINIK_KONTAK}]]></textFieldExpression>
+            </textField>
             <line>
-                <reportElement x="0" y="44" width="515" height="1" forecolor="#333333"/>
+                <reportElement x="0" y="66" width="515" height="1" forecolor="#000000"/>
                 <graphicElement>
-                    <pen lineWidth="1.2"/>
+                    <pen lineWidth="2.0"/>
+                </graphicElement>
+            </line>
+            <line>
+                <reportElement x="0" y="70" width="515" height="1" forecolor="#000000"/>
+                <graphicElement>
+                    <pen lineWidth="0.5"/>
                 </graphicElement>
             </line>
             <staticText>
-                <reportElement x="0" y="58" width="515" height="28"/>
+                <reportElement x="0" y="80" width="515" height="24"/>
                 <textElement textAlignment="Center" verticalAlignment="Middle">
-                    <font size="16" isBold="true"/>
+                    <font size="14" isBold="true" pdfFontName="Helvetica-Bold"/>
                 </textElement>
                 <text><![CDATA[Laporan Pendapatan Klinik]]></text>
             </staticText>
             <textField>
-                <reportElement x="0" y="88" width="255" height="15"/>
+                <reportElement x="0" y="108" width="255" height="15"/>
                 <textElement>
                     <font size="9"/>
                 </textElement>
                 <textFieldExpression><![CDATA[$P{PERIODE_LABEL}]]></textFieldExpression>
             </textField>
             <textField>
-                <reportElement x="260" y="88" width="255" height="15"/>
+                <reportElement x="260" y="108" width="255" height="15"/>
                 <textElement textAlignment="Right">
                     <font size="9"/>
                 </textElement>
@@ -128,56 +144,56 @@
             <staticText>
                 <reportElement x="0" y="0" width="24" height="24"/>
                 <textElement textAlignment="Center" verticalAlignment="Middle">
-                    <font size="8" isBold="true"/>
+                    <font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
                 </textElement>
                 <text><![CDATA[No]]></text>
             </staticText>
             <staticText>
                 <reportElement x="24" y="0" width="56" height="24"/>
                 <textElement verticalAlignment="Middle">
-                    <font size="8" isBold="true"/>
+                    <font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
                 </textElement>
                 <text><![CDATA[Tanggal]]></text>
             </staticText>
             <staticText>
                 <reportElement x="80" y="0" width="72" height="24"/>
                 <textElement verticalAlignment="Middle">
-                    <font size="8" isBold="true"/>
+                    <font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
                 </textElement>
                 <text><![CDATA[Invoice]]></text>
             </staticText>
             <staticText>
                 <reportElement x="152" y="0" width="122" height="24"/>
                 <textElement verticalAlignment="Middle">
-                    <font size="8" isBold="true"/>
+                    <font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
                 </textElement>
                 <text><![CDATA[Pasien]]></text>
             </staticText>
             <staticText>
                 <reportElement x="274" y="0" width="52" height="24"/>
                 <textElement verticalAlignment="Middle">
-                    <font size="8" isBold="true"/>
+                    <font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
                 </textElement>
                 <text><![CDATA[Metode]]></text>
             </staticText>
             <staticText>
                 <reportElement x="326" y="0" width="63" height="24"/>
                 <textElement textAlignment="Right" verticalAlignment="Middle">
-                    <font size="8" isBold="true"/>
+                    <font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
                 </textElement>
                 <text><![CDATA[Konsultasi]]></text>
             </staticText>
             <staticText>
                 <reportElement x="389" y="0" width="55" height="24"/>
                 <textElement textAlignment="Right" verticalAlignment="Middle">
-                    <font size="8" isBold="true"/>
+                    <font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
                 </textElement>
                 <text><![CDATA[Obat]]></text>
             </staticText>
             <staticText>
                 <reportElement x="444" y="0" width="71" height="24"/>
                 <textElement textAlignment="Right" verticalAlignment="Middle">
-                    <font size="8" isBold="true"/>
+                    <font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
                 </textElement>
                 <text><![CDATA[Total]]></text>
             </staticText>
@@ -238,7 +254,7 @@
             <textField>
                 <reportElement x="444" y="0" width="71" height="22"/>
                 <textElement textAlignment="Right" verticalAlignment="Middle">
-                    <font size="8" isBold="true"/>
+                    <font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
                 </textElement>
                 <textFieldExpression><![CDATA[$P{FORMAT_MATA_UANG}.format($F{total_tagihan} == null ? java.math.BigDecimal.ZERO : $F{total_tagihan})]]></textFieldExpression>
             </textField>
@@ -249,44 +265,9 @@
     </detail>
 
     <pageFooter>
-        <band height="108">
+        <band height="20">
             <textField>
-                <reportElement x="292" y="0" width="223" height="16"/>
-                <textElement textAlignment="Center">
-                    <font size="9"/>
-                </textElement>
-                <textFieldExpression><![CDATA[$P{TEMPAT_TANGGAL_LABEL}]]></textFieldExpression>
-            </textField>
-            <staticText>
-                <reportElement x="292" y="24" width="98" height="16"/>
-                <textElement textAlignment="Center">
-                    <font size="9"/>
-                </textElement>
-                <text><![CDATA[Kepala Klinik]]></text>
-            </staticText>
-            <staticText>
-                <reportElement x="417" y="24" width="98" height="16"/>
-                <textElement textAlignment="Center">
-                    <font size="9"/>
-                </textElement>
-                <text><![CDATA[Admin]]></text>
-            </staticText>
-            <staticText>
-                <reportElement x="292" y="78" width="98" height="16"/>
-                <textElement textAlignment="Center">
-                    <font size="9"/>
-                </textElement>
-                <text><![CDATA[(............................)]]></text>
-            </staticText>
-            <staticText>
-                <reportElement x="417" y="78" width="98" height="16"/>
-                <textElement textAlignment="Center">
-                    <font size="9"/>
-                </textElement>
-                <text><![CDATA[(............................)]]></text>
-            </staticText>
-            <textField>
-                <reportElement x="0" y="88" width="90" height="14"/>
+                <reportElement x="0" y="4" width="90" height="14"/>
                 <textElement>
                     <font size="8"/>
                 </textElement>
@@ -296,7 +277,7 @@
     </pageFooter>
 
     <summary>
-        <band height="70">
+        <band height="180" splitType="Prevent">
             <line>
                 <reportElement x="0" y="8" width="515" height="1" forecolor="#333333"/>
             </line>
@@ -317,16 +298,58 @@
             <staticText>
                 <reportElement x="288" y="34" width="100" height="14"/>
                 <textElement>
-                    <font size="9" isBold="true"/>
+                    <font size="9" isBold="true" pdfFontName="Helvetica-Bold"/>
                 </textElement>
                 <text><![CDATA[Total Pendapatan]]></text>
             </staticText>
             <textField>
                 <reportElement x="389" y="34" width="126" height="14"/>
                 <textElement textAlignment="Right">
-                    <font size="9" isBold="true"/>
+                    <font size="9" isBold="true" pdfFontName="Helvetica-Bold"/>
                 </textElement>
                 <textFieldExpression><![CDATA[$P{FORMAT_MATA_UANG}.format($P{TOTAL_PENDAPATAN} == null ? java.math.BigDecimal.ZERO : $P{TOTAL_PENDAPATAN})]]></textFieldExpression>
+            </textField>
+            <staticText>
+                <reportElement x="315" y="70" width="200" height="14"/>
+                <textElement textAlignment="Center">
+                    <font size="10"/>
+                </textElement>
+                <text><![CDATA[Mengetahui,]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="315" y="84" width="200" height="14"/>
+                <textElement textAlignment="Center">
+                    <font size="10"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$P{TEMPAT_TANGGAL_LABEL}]]></textFieldExpression>
+            </textField>
+            <staticText>
+                <reportElement x="0" y="98" width="200" height="14"/>
+                <textElement textAlignment="Center">
+                    <font size="10"/>
+                </textElement>
+                <text><![CDATA[Kepala Klinik]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="315" y="98" width="200" height="14"/>
+                <textElement textAlignment="Center">
+                    <font size="10"/>
+                </textElement>
+                <text><![CDATA[Admin]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="0" y="160" width="200" height="14"/>
+                <textElement textAlignment="Center">
+                    <font size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
+                </textElement>
+                <textFieldExpression><![CDATA["(" + $P{KEPALA_KLINIK_NAMA} + ")"]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="315" y="160" width="200" height="14"/>
+                <textElement textAlignment="Center">
+                    <font size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
+                </textElement>
+                <textFieldExpression><![CDATA["(" + $P{ADMIN_NAMA} + ")"]]></textFieldExpression>
             </textField>
         </band>
     </summary>

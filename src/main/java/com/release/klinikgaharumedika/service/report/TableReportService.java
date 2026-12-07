@@ -129,12 +129,7 @@ public class TableReportService {
     ) {
         Map<String, Object> parameters = new HashMap<>();
         parameters.put(JRParameter.REPORT_LOCALE, REPORT_LOCALE);
-        parameters.put("KLINIK_NAMA", "Klinik Gaharu Medika");
-        parameters.put("KLINIK_INITIAL", "G");
-        parameters.put(
-                "KLINIK_ALAMAT",
-                "Jl. Gaharu Medika No. 1, Jakarta | Telp. (021) 555-1200 | Email: admin@gaharumedika.id"
-        );
+        KopSurat.isiParameter(parameters);
         parameters.put("REPORT_TITLE", definition.type().title());
         parameters.put(
                 "PERIODE_LABEL",
@@ -143,7 +138,6 @@ public class TableReportService {
                         : "Data per: " + formatDate(LocalDate.now())
         );
         parameters.put("DICETAK_LABEL", "Dicetak: " + PRINTED_AT_FORMAT.format(LocalDateTime.now()));
-        parameters.put("TEMPAT_TANGGAL_LABEL", "Jakarta, " + formatSignatureDate(LocalDate.now()));
         for (int i = 0; i < definition.columns().length; i++) {
             parameters.put("COLUMN_" + (i + 1), definition.columns()[i]);
         }
@@ -223,29 +217,6 @@ public class TableReportService {
 
     private String formatDate(LocalDate date) {
         return HUMAN_DATE_FORMAT.format(date);
-    }
-
-    private String formatSignatureDate(LocalDate date) {
-        return capitalizeWords(DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy", REPORT_LOCALE).format(date));
-    }
-
-    private String capitalizeWords(String value) {
-        String[] words = value.split(" ");
-        StringBuilder result = new StringBuilder();
-        for (String word : words) {
-            if (!result.isEmpty()) {
-                result.append(' ');
-            }
-            result.append(capitalizeFirst(word));
-        }
-        return result.toString();
-    }
-
-    private String capitalizeFirst(String value) {
-        if (value == null || value.isBlank()) {
-            return value;
-        }
-        return value.substring(0, 1).toUpperCase(REPORT_LOCALE) + value.substring(1);
     }
 
     private String activeFilter(Connection connection, String tableName) throws SQLException {

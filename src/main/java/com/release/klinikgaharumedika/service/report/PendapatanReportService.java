@@ -34,8 +34,6 @@ public class PendapatanReportService {
     private static final Locale REPORT_LOCALE = new Locale("id", "ID");
     private static final DateTimeFormatter HUMAN_DATE_FORMAT =
             DateTimeFormatter.ofPattern("dd MMMM yyyy", REPORT_LOCALE);
-    private static final DateTimeFormatter SIGNATURE_DATE_FORMAT =
-            DateTimeFormatter.ofPattern("EEEE, dd MMMM yyyy", REPORT_LOCALE);
     private static final DateTimeFormatter PRINTED_AT_FORMAT =
             DateTimeFormatter.ofPattern("dd MMMM yyyy HH:mm", REPORT_LOCALE);
     private static final DateTimeFormatter FILE_DATE_FORMAT =
@@ -79,12 +77,7 @@ public class PendapatanReportService {
     ) {
         Map<String, Object> parameters = new HashMap<>();
         parameters.put(JRParameter.REPORT_LOCALE, REPORT_LOCALE);
-        parameters.put("KLINIK_NAMA", "Klinik Gaharu Medika");
-        parameters.put("KLINIK_INITIAL", "G");
-        parameters.put(
-                "KLINIK_ALAMAT",
-                "Jl. Gaharu Medika No. 1, Jakarta | Telp. (021) 555-1200 | Email: admin@gaharumedika.id"
-        );
+        KopSurat.isiParameter(parameters);
         parameters.put("TANGGAL_DARI", Date.valueOf(tanggalDari));
         parameters.put("TANGGAL_SAMPAI", Date.valueOf(tanggalSampai));
         parameters.put(
@@ -94,10 +87,6 @@ public class PendapatanReportService {
         parameters.put(
                 "DICETAK_LABEL",
                 "Dicetak: " + PRINTED_AT_FORMAT.format(LocalDateTime.now())
-        );
-        parameters.put(
-                "TEMPAT_TANGGAL_LABEL",
-                "Jakarta, " + formatSignatureDate(LocalDate.now())
         );
         parameters.put("TOTAL_TRANSAKSI", summary.totalTransaksi());
         parameters.put("TOTAL_KONSULTASI", summary.totalKonsultasi());
@@ -162,29 +151,6 @@ public class PendapatanReportService {
 
     private String formatDate(LocalDate date) {
         return HUMAN_DATE_FORMAT.format(date);
-    }
-
-    private String formatSignatureDate(LocalDate date) {
-        return capitalizeWords(SIGNATURE_DATE_FORMAT.format(date));
-    }
-
-    private String capitalizeWords(String value) {
-        String[] words = value.split(" ");
-        StringBuilder result = new StringBuilder();
-        for (String word : words) {
-            if (!result.isEmpty()) {
-                result.append(' ');
-            }
-            result.append(capitalizeFirst(word));
-        }
-        return result.toString();
-    }
-
-    private String capitalizeFirst(String value) {
-        if (value == null || value.isBlank()) {
-            return value;
-        }
-        return value.substring(0, 1).toUpperCase(REPORT_LOCALE) + value.substring(1);
     }
 
     private void validatePeriod(LocalDate tanggalDari, LocalDate tanggalSampai) {
