@@ -251,9 +251,14 @@ public class KunjunganPanel extends javax.swing.JPanel {
     }
 
     private void deleteKunjungan(Kunjungan kunjungan) {
+        if ("lunas".equalsIgnoreCase(kunjungan.getStatusBayar())) {
+            JOptionPane.showMessageDialog(this, "Kunjungan sudah lunas sehingga tidak bisa dihapus.", "Info", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
         int confirm = JOptionPane.showConfirmDialog(
                 this,
-                "Hapus data kunjungan " + safeValue(kunjungan.getNoKunjungan()) + "?",
+                "Hapus data kunjungan " + safeValue(kunjungan.getNoKunjungan()) + "?\n"
+                        + "Resep dan tagihan yang belum dibayar ikut terhapus.",
                 "Konfirmasi Hapus",
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.WARNING_MESSAGE

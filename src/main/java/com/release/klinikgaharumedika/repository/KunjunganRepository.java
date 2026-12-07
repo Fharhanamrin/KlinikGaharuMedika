@@ -155,11 +155,39 @@ public class KunjunganRepository {
         }
     }
 
+    /**
+     * Menghapus kunjungan beserta resep dan tagihan pending-nya.
+     * Kunjungan yang tagihannya sudah lunas ditolak karena sudah menjadi transaksi keuangan dan mengurangi stok.
+     */
     public boolean delete(int id) throws SQLException {
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement("DELETE FROM kunjungan WHERE id=?")) {
-            ps.setInt(1, id);
-            return ps.executeUpdate() > 0;
+        try (Connection conn = DatabaseConnection.getConnection()) {
+            conn.setAutoCommit(false);
+            try {
+                try (PreparedStatement ps = conn.prepareStatement("SELECT 1 FROM pembayaran WHERE kunjungan_id=? AND status='lunas'")) {
+                    ps.setInt(1, id);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            throw new SQLException("Kunjungan sudah lunas sehingga tidak bisa dihapus.");
+                        }
+                    }
+                }
+                try (PreparedStatement ps = conn.prepareStatement("DELETE FROM pembayaran WHERE kunjungan_id=? AND status='pending'")) {
+                    ps.setInt(1, id);
+                    ps.executeUpdate();
+                }
+                boolean deleted;
+                try (PreparedStatement ps = conn.prepareStatement("DELETE FROM kunjungan WHERE id=?")) {
+                    ps.setInt(1, id);
+                    deleted = ps.executeUpdate() > 0;
+                }
+                conn.commit();
+                return deleted;
+            } catch (SQLException ex) {
+                conn.rollback();
+                throw ex;
+            } finally {
+                conn.setAutoCommit(true);
+            }
         }
     }
 

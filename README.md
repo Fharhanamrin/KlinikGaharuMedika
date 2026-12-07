@@ -26,6 +26,8 @@
 
 ### Autentikasi & Otorisasi
 - Login sistem dengan role-based access (`admin`, `petugas`)
+  - `admin`: semua menu
+  - `petugas`: Dashboard, Pasien, Kunjungan, Pembayaran (menu Dokter, Perawat, Obat, Laporan disembunyikan)
 - Session management untuk user yang sedang aktif
 
 ### Dashboard

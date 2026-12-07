@@ -24,7 +24,13 @@ public class LaporanPanel extends javax.swing.JPanel {
     private PendapatanReportService pendapatanReportService;
     private TableReportService tableReportService;
 
-    public LaporanPanel(boolean dailyReportMode) { this(); }
+    public LaporanPanel(boolean dailyReportMode) {
+        this();
+        if (dailyReportMode) {
+            spnDari.setValue(spnSampai.getValue());
+            tanggalDari = tanggalSampai;
+        }
+    }
 
     public LaporanPanel() {
         initComponents();

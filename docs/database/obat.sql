@@ -1,0 +1,23 @@
+USE db_gaharu_medika;
+
+UPDATE obat SET nama_obat = 'Paracetamol 500 mg' WHERE id = 1;
+UPDATE obat SET nama_obat = 'Ibuprofen 400 mg' WHERE id = 11;
+UPDATE obat SET nama_obat = 'Dexamethasone 0.5 mg' WHERE id = 12;
+UPDATE obat SET nama_obat = 'Loperamide 2 mg' WHERE id = 13;
+UPDATE obat SET nama_obat = 'Ranitidine 150 mg' WHERE id = 14;
+UPDATE obat SET nama_obat = 'Ambroxol Syrup' WHERE id = 15;
+UPDATE obat SET nama_obat = 'OBH Combi Syrup' WHERE id = 16;
+UPDATE obat SET nama_obat = 'Betadine Solution' WHERE id = 17;
+UPDATE obat SET nama_obat = 'Promag Tablet' WHERE id = 18;
+UPDATE obat SET nama_obat = 'Entrostop Tablet' WHERE id = 19;
+UPDATE obat SET nama_obat = 'Diapet Kapsul' WHERE id = 20;
+UPDATE obat SET nama_obat = 'Bodrex Tablet' WHERE id = 21;
+UPDATE obat SET nama_obat = 'Decolgen Tablet' WHERE id = 22;
+UPDATE obat SET nama_obat = 'Komix Sachet' WHERE id = 23;
+UPDATE obat SET nama_obat = 'Panadol 500 mg' WHERE id = 24;
+UPDATE obat SET nama_obat = 'Neozep Forte Tablet' WHERE id = 25;
+UPDATE obat SET nama_obat = 'Mixagrip Flu Tablet' WHERE id = 26;
+UPDATE obat SET nama_obat = 'Sanmol 500 mg' WHERE id = 27;
+UPDATE obat SET nama_obat = 'Tolak Angin Sachet' WHERE id = 28;
+UPDATE obat SET nama_obat = 'Minyak Kayu Putih' WHERE id = 29;
+UPDATE obat SET nama_obat = 'Salep 88' WHERE id = 30;

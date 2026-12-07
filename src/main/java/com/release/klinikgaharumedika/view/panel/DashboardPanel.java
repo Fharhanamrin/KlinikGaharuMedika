@@ -6,6 +6,8 @@ import com.release.klinikgaharumedika.model.DashboardData;
 import com.release.klinikgaharumedika.model.DashboardQueueEntry;
 import com.release.klinikgaharumedika.model.DashboardRecentVisit;
 import com.release.klinikgaharumedika.model.DashboardRecentVisitPage;
+import com.release.klinikgaharumedika.model.User;
+import com.release.klinikgaharumedika.state.SessionManager;
 import com.release.klinikgaharumedika.view.DashboardForm;
 import java.awt.Color;
 import java.awt.Component;
@@ -37,6 +39,7 @@ public class DashboardPanel extends javax.swing.JPanel {
     private static final Color COLOR_DANGER = new Color(208, 70, 55);
     private static final Color COLOR_WARNING = new Color(171, 116, 34);
     private static final Color COLOR_NEUTRAL = new Color(122, 122, 122);
+    private static final boolean SHOW_ACTIVE_QUEUE = false;
     private static final int ACTIVE_QUEUE_PAGE_SIZE = 10;
     private static final int RECENT_VISITS_PAGE_SIZE = 10;
     private static final int DASHBOARD_TABLE_COLUMN_COUNT = 4;
@@ -54,7 +57,11 @@ public class DashboardPanel extends javax.swing.JPanel {
 
     public DashboardPanel() {
         initComponents();
-        configureActiveQueueTable();
+        if (SHOW_ACTIVE_QUEUE) {
+            configureActiveQueueTable();
+        } else {
+            hideActiveQueuePanel();
+        }
         configureRecentVisitsTable();
         setupSearch();
         FormUiStyle.applyFormStyle(this);
@@ -62,6 +69,10 @@ public class DashboardPanel extends javax.swing.JPanel {
             dashboardController = null;
             return;
         }
+
+        // Laporan khusus admin, termasuk lewat aksi cepat.
+        User user = SessionManager.getInstance().getCurrentUser();
+        btnQuickReport.setVisible(user != null && "admin".equalsIgnoreCase(user.getRole()));
 
         dashboardController = new DashboardController();
         initializeRuntimeState();
@@ -847,8 +858,16 @@ public class DashboardPanel extends javax.swing.JPanel {
         applyCurrentDate();
         setLoadingState();
         loadDashboardStats();
-        loadActiveQueuePage(1);
+        if (SHOW_ACTIVE_QUEUE) {
+            loadActiveQueuePage(1);
+        }
         loadRecentVisitPage(1);
+    }
+
+    private void hideActiveQueuePanel() {
+        panelActiveQueue.setVisible(false);
+        btnPrevActiveQueues.setEnabled(false);
+        btnNextActiveQueues.setEnabled(false);
     }
 
     private void configureActiveQueueTable() {
@@ -1059,7 +1078,9 @@ public class DashboardPanel extends javax.swing.JPanel {
         lblStatLowStockInfo.setText("Memuat data");
         lblStatLowStockInfo.setForeground(COLOR_MUTED);
 
-        setActiveQueueLoadingState();
+        if (SHOW_ACTIVE_QUEUE) {
+            setActiveQueueLoadingState();
+        }
         setRecentVisitLoadingState();
     }
 

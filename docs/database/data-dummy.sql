@@ -1,5 +1,7 @@
 -- ============================================
--- DUMMY DATA: db_gaharu_medika (v2 - FIXED)
+-- DUMMY DATA: db_gaharu_medika (v3)
+-- v3 (29 Nov 2026): semua nama, alamat, dan kontak darurat memakai nama wajar
+--     (tidak ada lagi 'Pasien Dummy NN', 'dr. Dokter NN', 'Petugas Klinik NN').
 -- Jalankan setelah database.sql pada database fresh
 -- ============================================
 -- Perbaikan dari versi sebelumnya:
@@ -67,7 +69,19 @@ BEGIN
         WHEN i = 3 THEN 'Dewi Anggraini'
         WHEN i = 4 THEN 'Bima Prakoso'
         WHEN i = 5 THEN 'Farhan Maulana'
-        ELSE CONCAT('Petugas Klinik ', LPAD(i, 2, '0'))
+        WHEN i = 6  THEN 'Ahmad Syarifudin'  WHEN i = 7  THEN 'Lilis Marwati'
+        WHEN i = 8  THEN 'Ujang Supriatna'   WHEN i = 9  THEN 'Nining Sumarni'
+        WHEN i = 10 THEN 'Dedi Rustandi'     WHEN i = 11 THEN 'Euis Rohaeni'
+        WHEN i = 12 THEN 'Rahmat Kurnia'     WHEN i = 13 THEN 'Tini Haryati'
+        WHEN i = 14 THEN 'Agung Wicaksana'   WHEN i = 15 THEN 'Yanti Mulyani'
+        WHEN i = 16 THEN 'Hendra Saputra'    WHEN i = 17 THEN 'Ani Maryani'
+        WHEN i = 18 THEN 'Joni Iskandar'     WHEN i = 19 THEN 'Rosmawati'
+        WHEN i = 20 THEN 'Herman Susilo'     WHEN i = 21 THEN 'Fitria Nengsih'
+        WHEN i = 22 THEN 'Bagas Prasetyo'    WHEN i = 23 THEN 'Sri Hartati'
+        WHEN i = 24 THEN 'Tono Sumarno'      WHEN i = 25 THEN 'Wulan Sari'
+        WHEN i = 26 THEN 'Iwan Setiawan'     WHEN i = 27 THEN 'Eneng Kurniawati'
+        WHEN i = 28 THEN 'Dadang Hermawan'   WHEN i = 29 THEN 'Kiki Amelia'
+        WHEN i = 30 THEN 'Rudi Gunawan'
       END,
       CASE WHEN i = 1 THEN 'admin' ELSE 'petugas' END,
       CASE WHEN i IN (18, 27) THEN 0 ELSE 1 END,
@@ -100,7 +114,16 @@ BEGIN
         WHEN i = 5  THEN 'Dimas Pratama'     WHEN i = 6  THEN 'Nabila Putri'
         WHEN i = 7  THEN 'Rudi Hartono'      WHEN i = 8  THEN 'Maya Salsabila'
         WHEN i = 9  THEN 'Fajar Ramadhan'    WHEN i = 10 THEN 'Intan Permata'
-        ELSE CONCAT('Pasien Dummy ', LPAD(i, 2, '0'))
+        WHEN i = 11 THEN 'Hendra Gunawan'    WHEN i = 12 THEN 'Ratna Sari Dewi'
+        WHEN i = 13 THEN 'Yusuf Maulana'     WHEN i = 14 THEN 'Fitri Handayani'
+        WHEN i = 15 THEN 'Agus Setiawan'     WHEN i = 16 THEN 'Wulan Anggraeni'
+        WHEN i = 17 THEN 'Andika Pratama'    WHEN i = 18 THEN 'Melati Kusuma'
+        WHEN i = 19 THEN 'Rizky Firmansyah'  WHEN i = 20 THEN 'Dian Puspitasari'
+        WHEN i = 21 THEN 'Teguh Santoso'     WHEN i = 22 THEN 'Ayu Lestari'
+        WHEN i = 23 THEN 'Bayu Nugraha'      WHEN i = 24 THEN 'Indah Permatasari'
+        WHEN i = 25 THEN 'Arif Hidayat'      WHEN i = 26 THEN 'Novi Rahmawati'
+        WHEN i = 27 THEN 'Galih Saputra'     WHEN i = 28 THEN 'Putri Ramadhani'
+        WHEN i = 29 THEN 'Wahyu Kurniawan'   WHEN i = 30 THEN 'Siska Amelia'
       END,
       CASE WHEN MOD(i, 2) = 1 THEN 'L' ELSE 'P' END,
       STR_TO_DATE(CONCAT(1980 + MOD(i, 20), '-', LPAD(MOD(i, 12) + 1, 2, '0'), '-',
@@ -108,7 +131,10 @@ BEGIN
       ELT(MOD(i-1,10)+1,'Jakarta','Bandung','Bogor','Bekasi','Depok',
                          'Tangerang','Cirebon','Tasikmalaya','Sukabumi','Karawang'),
       ELT(MOD(i-1,9)+1,'O+','A+','B+','AB+','O-','A-','B-','AB-','Tidak Diketahui'),
-      CONCAT('Jl Contoh Sehat No ', i),
+      CONCAT(ELT(MOD(i-1,10)+1,'Jl. Cempaka Putih Raya','Jl. Dago Asri','Jl. Pajajaran Indah',
+                 'Jl. Kemang Pratama','Jl. Margonda Gg. Mawar','Jl. Pemuda Rawamangun',
+                 'Jl. Siliwangi','Jl. Mustofa','Jl. Bhayangkara','Jl. Daan Mogot'),
+             ' No. ', i * 3 + 4),
       ELT(MOD(i-1,10)+1,'Cempaka Putih','Sukamaju','Tanah Sareal','Harapan Jaya','Beji',
                          'Rawamangun','Kejaksan','Kawalu','Cikole','Karang Tengah'),
       ELT(MOD(i-1,10)+1,'Cempaka Putih','Cibeunying','Tanah Sareal','Bekasi Utara','Beji',
@@ -125,7 +151,16 @@ BEGIN
         WHEN i = 5  THEN 'Bagus Pratama'     WHEN i = 6  THEN 'Tari Putri'
         WHEN i = 7  THEN 'Yusuf Hartono'     WHEN i = 8  THEN 'Alya Salsabila'
         WHEN i = 9  THEN 'Rina Ramadhan'     WHEN i = 10 THEN 'Dian Permata'
-        ELSE CONCAT('Kontak Darurat ', LPAD(i, 2, '0'))
+        WHEN i = 11 THEN 'Rohani Rahayu'     WHEN i = 12 THEN 'Yati Dewi'
+        WHEN i = 13 THEN 'Sutrisno Maulana'  WHEN i = 14 THEN 'Lestari Handayani'
+        WHEN i = 15 THEN 'Adi Setiawan'      WHEN i = 16 THEN 'Siti Anggraeni'
+        WHEN i = 17 THEN 'Bambang Kusnadi'   WHEN i = 18 THEN 'Rini Rahayu'
+        WHEN i = 19 THEN 'Dodi Firmansyah'   WHEN i = 20 THEN 'Sumiati Puspitasari'
+        WHEN i = 21 THEN 'Hasan Santoso'     WHEN i = 22 THEN 'Darmawan Lestari'
+        WHEN i = 23 THEN 'Kartini Nugraha'   WHEN i = 24 THEN 'Yanto Kusnadi'
+        WHEN i = 25 THEN 'Nurul Rahayu'      WHEN i = 26 THEN 'Siti Rahmawati'
+        WHEN i = 27 THEN 'Bambang Saputra'   WHEN i = 28 THEN 'Rini Ramadhani'
+        WHEN i = 29 THEN 'Dodi Kurniawan'    WHEN i = 30 THEN 'Sumiati Amelia'
       END,
       CONCAT('08131111', LPAD(i, 4, '0')),
       ELT(MOD(i-1,7)+1,'Ayah','Ibu','Suami','Istri','Anak','Kakak','Adik'),
@@ -168,7 +203,16 @@ BEGIN
         WHEN i = 5  THEN 'dr. Anita Maharani'    WHEN i = 6  THEN 'dr. Dedi Kurniawan'
         WHEN i = 7  THEN 'dr. Lestari Wibowo'    WHEN i = 8  THEN 'dr. Rahmat Hidayat'
         WHEN i = 9  THEN 'dr. Cindy Amelia'      WHEN i = 10 THEN 'dr. Bimo Prakoso'
-        ELSE CONCAT('dr. Dokter ', LPAD(i, 2, '0'))
+        WHEN i = 11 THEN 'dr. Bagus Wicaksono'   WHEN i = 12 THEN 'dr. Sri Wahyuni'
+        WHEN i = 13 THEN 'dr. Nadia Safitri'     WHEN i = 14 THEN 'dr. Irwan Setiadi'
+        WHEN i = 15 THEN 'dr. Mega Puspita'      WHEN i = 16 THEN 'dr. Laras Ayuningtyas'
+        WHEN i = 17 THEN 'dr. Hadi Susanto'      WHEN i = 18 THEN 'dr. Rina Oktaviani'
+        WHEN i = 19 THEN 'drg. Tika Larasati'    WHEN i = 20 THEN 'dr. Fikri Alamsyah'
+        WHEN i = 21 THEN 'dr. Satria Wibisono'   WHEN i = 22 THEN 'dr. Yulia Kartika'
+        WHEN i = 23 THEN 'dr. Okta Mahendra'     WHEN i = 24 THEN 'dr. Hendro Saputro'
+        WHEN i = 25 THEN 'dr. Vina Sulistyawati' WHEN i = 26 THEN 'dr. Citra Anggita'
+        WHEN i = 27 THEN 'dr. Joko Susilo'       WHEN i = 28 THEN 'dr. Ani Rahayu'
+        WHEN i = 29 THEN 'drg. Danu Prasetya'    WHEN i = 30 THEN 'dr. Ilham Fauzan'
       END,
       ELT(MOD(i-1,10)+1,'Umum','Penyakit Dalam','Anak','Jantung','Saraf',
                          'Kulit','THT','Mata','Gigi','Paru'),
@@ -235,7 +279,16 @@ BEGIN
         WHEN i = 5  THEN 'Raka Saputra'     WHEN i = 6  THEN 'Dewi Kartika'
         WHEN i = 7  THEN 'Beni Setiawan'    WHEN i = 8  THEN 'Lusi Handayani'
         WHEN i = 9  THEN 'Arum Melati'      WHEN i = 10 THEN 'Rizal Hidayat'
-        ELSE CONCAT('Perawat ', LPAD(i, 2, '0'))
+        WHEN i = 11 THEN 'Yuni Astuti'       WHEN i = 12 THEN 'Rina Febriani'
+        WHEN i = 13 THEN 'Asep Hermawan'     WHEN i = 14 THEN 'Wati Suryani'
+        WHEN i = 15 THEN 'Doni Saputra'      WHEN i = 16 THEN 'Ratih Purnamasari'
+        WHEN i = 17 THEN 'Ilham Maulana'     WHEN i = 18 THEN 'Sinta Dewi'
+        WHEN i = 19 THEN 'Hari Wibowo'       WHEN i = 20 THEN 'Endah Susanti'
+        WHEN i = 21 THEN 'Farid Hidayat'     WHEN i = 22 THEN 'Lia Kurniasih'
+        WHEN i = 23 THEN 'Gilang Saputro'    WHEN i = 24 THEN 'Desi Natalia'
+        WHEN i = 25 THEN 'Yoga Pratama'      WHEN i = 26 THEN 'Mira Lestari'
+        WHEN i = 27 THEN 'Rangga Aditya'     WHEN i = 28 THEN 'Tari Wulandari'
+        WHEN i = 29 THEN 'Bambang Sudarsono' WHEN i = 30 THEN 'Eka Fitriani'
       END,
       CONCAT('SIPP-PR-', LPAD(i, 3, '0')),
       ELT(MOD(i-1,3)+1,'pagi','sore','malam'),

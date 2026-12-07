@@ -29,8 +29,10 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import javax.swing.BorderFactory;
@@ -420,7 +422,7 @@ public class KunjunganFormPanel extends javax.swing.JPanel {
     private void updateActionButtons() {
         btnBack.setVisible(currentStep > 0);
         btnNext.setVisible(currentStep < 2);
-        btnSimpanDraft.setVisible(true);
+        btnSimpanDraft.setVisible(!isSudahSelesai());
         btnSimpanKunjungan.setVisible(currentStep == 2);
         btnBack.setText(currentStep == 1 ? "< Kembali" : "< Kembali");
         btnNext.setText(currentStep == 0 ? "Lanjut ke Pemeriksaan >" : "Lanjut ke Resep >");
@@ -710,10 +712,30 @@ public class KunjunganFormPanel extends javax.swing.JPanel {
                 return "Aturan pakai wajib diisi untuk setiap obat.";
             }
         }
+        return allowDraft ? null : validateStokResep(resepItems);
+    }
+
+    // Stok baru dipotong saat tagihan dilunasi; di sini hanya dicegah resep melebihi stok yang tersedia.
+    private String validateStokResep(List<ResepObatItem> resepItems) {
+        Map<Integer, Integer> totalPerObat = new HashMap<>();
+        for (ResepObatItem item : resepItems) {
+            totalPerObat.merge(item.getObatId(), item.getJumlah(), Integer::sum);
+        }
+        for (Obat obat : availableObat) {
+            Integer jumlah = totalPerObat.get(obat.getId());
+            if (jumlah != null && jumlah > obat.getStokSaatIni()) {
+                return "Stok " + obat.getNamaObat() + " tidak cukup. Sisa " + obat.getStokSaatIni()
+                        + " " + safe(obat.getSatuan()) + ", diminta " + jumlah + ".";
+            }
+        }
         return null;
     }
 
     private void saveKunjungan(boolean draftMode) {
+        if (isSudahLunas()) {
+            JOptionPane.showMessageDialog(this, "Kunjungan ini sudah lunas sehingga datanya tidak bisa diubah lagi.", "Info", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
         String validationMessage = draftMode
                 ? validateDraftStep()
                 : validateCompletionStep(false);
@@ -811,17 +833,23 @@ public class KunjunganFormPanel extends javax.swing.JPanel {
         return user != null ? user.getId() : null;
     }
 
+    // Status "selesai" hanya lewat Simpan Kunjungan, karena hanya jalur itu yang membuat tagihan.
     private String resolveStatus(boolean draftMode) {
         if (!draftMode) {
             return "selesai";
         }
-        if (!txtDiagnosa.getText().trim().isEmpty()) {
-            return "selesai";
-        }
-        if (hasPemeriksaanData()) {
+        if (!txtDiagnosa.getText().trim().isEmpty() || hasPemeriksaanData()) {
             return "periksa";
         }
         return "menunggu";
+    }
+
+    private boolean isSudahLunas() {
+        return loadedKunjungan != null && "lunas".equalsIgnoreCase(loadedKunjungan.getStatusBayar());
+    }
+
+    private boolean isSudahSelesai() {
+        return loadedKunjungan != null && "selesai".equalsIgnoreCase(loadedKunjungan.getStatus());
     }
 
     private boolean hasPemeriksaanData() {

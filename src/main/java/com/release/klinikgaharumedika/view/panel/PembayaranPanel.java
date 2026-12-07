@@ -154,6 +154,16 @@ public class PembayaranPanel extends javax.swing.JPanel {
             }
         });
         btnLanjutkanPembayaran.addActionListener(e -> openSelectedPayment());
+        tblData.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                int row = tblData.rowAtPoint(e.getPoint());
+                if (row >= 0 && tblData.columnAtPoint(e.getPoint()) == COL_AKSI) {
+                    tblData.setRowSelectionInterval(row, row);
+                    openSelectedPayment();
+                }
+            }
+        });
         btnPrevPage.addActionListener(e -> {
             if (currentPage > 1) { currentPage--; loadPage(); }
         });

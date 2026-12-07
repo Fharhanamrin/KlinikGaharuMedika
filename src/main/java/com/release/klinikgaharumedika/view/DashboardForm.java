@@ -431,6 +431,13 @@ public class DashboardForm extends javax.swing.JFrame {
     private void applyUserInfo() {
         lblUserName.setText(user.getDisplayName());
         lblUserRole.setText(capitalizeRole(user.getRole()));
+
+        // Menu master dokter/perawat/obat dan laporan khusus admin.
+        boolean admin = "admin".equalsIgnoreCase(user.getRole());
+        btnDokter.setVisible(admin);
+        btnPerawat.setVisible(admin);
+        btnObat.setVisible(admin);
+        btnLaporan.setVisible(admin);
     }
 
     public void showDashboardPage() {

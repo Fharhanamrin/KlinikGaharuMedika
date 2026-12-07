@@ -38,7 +38,7 @@ public class PembayaranController {
             kembalian = uangDiterima.subtract(pb.getTotalTagihan());
             if (kembalian.compareTo(BigDecimal.ZERO) < 0) kembalian = BigDecimal.ZERO;
         }
-        return repository.updateStatus(id, "lunas", metode, uangDiterima, kembalian, petugasId);
+        return repository.bayar(id, metode, uangDiterima, kembalian, petugasId);
     }
 
     public Pembayaran createPendingForKunjungan(int kunjunganId, Integer petugasId) throws SQLException {

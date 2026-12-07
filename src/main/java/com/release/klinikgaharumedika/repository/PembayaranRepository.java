@@ -211,15 +211,69 @@ public class PembayaranRepository {
         }
     }
 
-    public boolean updateStatus(int id, String status, String metodeBayar, BigDecimal uangDiterima, BigDecimal kembalian, Integer petugasId) throws SQLException {
-        String sql = "UPDATE pembayaran SET status=?, metode_bayar=?, uang_diterima=?, kembalian=?, tanggal_bayar=NOW(), petugas_id=? WHERE id=?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, status); ps.setString(2, metodeBayar);
-            ps.setBigDecimal(3, uangDiterima); ps.setBigDecimal(4, kembalian);
-            if (petugasId != null) ps.setInt(5, petugasId); else ps.setNull(5, Types.INTEGER);
-            ps.setInt(6, id);
-            return ps.executeUpdate() > 0;
+    /**
+     * Melunasi tagihan pending dan mengurangi stok obat sesuai resep dalam satu transaksi.
+     * Mengembalikan false jika tagihan tidak ditemukan atau sudah lunas, sehingga stok tidak terpotong dua kali.
+     */
+    public boolean bayar(int id, String metodeBayar, BigDecimal uangDiterima, BigDecimal kembalian, Integer petugasId) throws SQLException {
+        String sql = "UPDATE pembayaran SET status='lunas', metode_bayar=?, uang_diterima=?, kembalian=?, tanggal_bayar=NOW(), petugas_id=? "
+                + "WHERE id=? AND status='pending'";
+        try (Connection conn = DatabaseConnection.getConnection()) {
+            conn.setAutoCommit(false);
+            try {
+                try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                    ps.setString(1, metodeBayar);
+                    ps.setBigDecimal(2, uangDiterima); ps.setBigDecimal(3, kembalian);
+                    if (petugasId != null) ps.setInt(4, petugasId); else ps.setNull(4, Types.INTEGER);
+                    ps.setInt(5, id);
+                    if (ps.executeUpdate() == 0) {
+                        conn.rollback();
+                        return false;
+                    }
+                }
+                kurangiStokResep(conn, id, petugasId);
+                conn.commit();
+                return true;
+            } catch (SQLException ex) {
+                conn.rollback();
+                throw ex;
+            } finally {
+                conn.setAutoCommit(true);
+            }
+        }
+    }
+
+    private void kurangiStokResep(Connection conn, int pembayaranId, Integer petugasId) throws SQLException {
+        String resepSql = "SELECT ro.obat_id, o.nama_obat, SUM(ro.jumlah) AS jumlah, pb.no_invoice "
+                + "FROM pembayaran pb JOIN resep_obat ro ON ro.kunjungan_id = pb.kunjungan_id "
+                + "JOIN obat o ON o.id = ro.obat_id WHERE pb.id=? "
+                + "GROUP BY ro.obat_id, o.nama_obat, pb.no_invoice";
+        String stokSql = "UPDATE obat SET stok_saat_ini = stok_saat_ini - ? WHERE id=? AND stok_saat_ini >= ?";
+        String logSql = "INSERT INTO stok_log (obat_id, jenis_mutasi, jumlah, keterangan, referensi_id, petugas_id) "
+                + "VALUES (?, 'keluar', ?, ?, ?, ?)";
+        boolean adaStokLog = SchemaSupport.hasColumn(conn, "stok_log", "obat_id");
+
+        try (PreparedStatement resep = conn.prepareStatement(resepSql);
+             PreparedStatement stok = conn.prepareStatement(stokSql);
+             PreparedStatement log = conn.prepareStatement(logSql)) {
+            resep.setInt(1, pembayaranId);
+            try (ResultSet rs = resep.executeQuery()) {
+                while (rs.next()) {
+                    int obatId = rs.getInt("obat_id");
+                    int jumlah = rs.getInt("jumlah");
+                    stok.setInt(1, jumlah); stok.setInt(2, obatId); stok.setInt(3, jumlah);
+                    if (stok.executeUpdate() == 0) {
+                        throw new SQLException("Stok " + rs.getString("nama_obat") + " tidak cukup untuk resep ini.");
+                    }
+                    if (adaStokLog) {
+                        log.setInt(1, obatId); log.setInt(2, jumlah);
+                        log.setString(3, "Resep " + rs.getString("no_invoice"));
+                        log.setInt(4, pembayaranId);
+                        if (petugasId != null) log.setInt(5, petugasId); else log.setNull(5, Types.INTEGER);
+                        log.executeUpdate();
+                    }
+                }
+            }
         }
     }
 
